@@ -5,9 +5,11 @@ import type { ExamRec, Stat } from "@/lib/types";
 type State = {
   stats: Record<number, Stat>;
   bookmarks: Record<number, true>;
+  memos: Record<number, string>;
   exams: ExamRec[];
   record: (id: number, ok: boolean) => void;
   toggleBookmark: (id: number) => void;
+  setMemo: (id: number, memo: string) => void;
   addExam: (exam: ExamRec) => void;
   reset: () => void;
 };
@@ -17,6 +19,7 @@ export const useProgress = create<State>()(
     (set) => ({
       stats: {},
       bookmarks: {},
+      memos: {},
       exams: [],
       record: (id, ok) =>
         set((s) => {
@@ -39,8 +42,15 @@ export const useProgress = create<State>()(
           else bookmarks[id] = true;
           return { bookmarks };
         }),
+      setMemo: (id, memo) =>
+        set((s) => {
+          const memos = { ...s.memos };
+          if (memo.length === 0) delete memos[id];
+          else memos[id] = memo;
+          return { memos };
+        }),
       addExam: (exam) => set((s) => ({ exams: [exam, ...s.exams].slice(0, 12) })),
-      reset: () => set({ stats: {}, bookmarks: {}, exams: [] }),
+      reset: () => set({ stats: {}, bookmarks: {}, memos: {}, exams: [] }),
     }),
     { name: "motorcycle-license-1151-v1", skipHydration: true },
   ),

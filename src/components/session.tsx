@@ -30,7 +30,9 @@ export function Session({
   const record = useProgress((s) => s.record);
   const addExam = useProgress((s) => s.addExam);
   const bookmarks = useProgress((s) => s.bookmarks);
+  const memos = useProgress((s) => s.memos);
   const toggleBookmark = useProgress((s) => s.toggleBookmark);
+  const setMemo = useProgress((s) => s.setMemo);
 
   const [index, setIndex] = useState(0);
   const [picks, setPicks] = useState<Record<number, 1 | 2 | 3>>({});
@@ -42,6 +44,7 @@ export function Session({
   const logged = useRef(new Set<number>());
 
   const q = questions[index];
+  const memo = memos[q.id] ?? "";
   const revealed = !exam && picks[q.id] !== undefined;
   const note = explain(q);
 
@@ -78,6 +81,13 @@ export function Session({
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
+      const target = e.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
+      ) {
+        return;
+      }
       if (phase !== "run") return;
       if (e.key === "1" || e.key === "2" || e.key === "3") {
         choose(Number(e.key) as 1 | 2 | 3);
@@ -289,6 +299,28 @@ export function Session({
             )}
           </div>
         )}
+
+        <div className="mt-4 rounded-lg border border-line bg-surface p-3">
+          <div className="mb-2 flex items-center justify-between gap-3">
+            <label htmlFor={`memo-${q.id}`} className="text-sm font-medium">
+              個人備忘
+            </label>
+            <span id={`memo-help-${q.id}`} className="text-xs text-muted">
+              自動儲存於這台裝置
+            </span>
+          </div>
+          <textarea
+            id={`memo-${q.id}`}
+            aria-describedby={`memo-help-${q.id}`}
+            value={memo}
+            maxLength={2000}
+            rows={3}
+            onChange={(event) => setMemo(q.id, event.currentTarget.value)}
+            placeholder="記下這題的重點或容易混淆的地方…"
+            className="w-full resize-y rounded-md bg-paper p-3 text-sm leading-relaxed text-ink ring-1 ring-line placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary"
+          />
+          <p className="mt-1 text-right text-xs text-muted">{memo.length}/2000</p>
+        </div>
       </article>
 
       <div className="flex items-center justify-between gap-2">
