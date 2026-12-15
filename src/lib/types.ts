@@ -21,7 +21,6 @@ export type ExamRec = {
   score: number;
   correct: number;
   total: number;
-  passed: boolean;
   seconds: number;
 };
 

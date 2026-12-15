@@ -42,7 +42,7 @@ export const useProgress = create<State>()(
       addExam: (exam) => set((s) => ({ exams: [exam, ...s.exams].slice(0, 12) })),
       reset: () => set({ stats: {}, bookmarks: {}, exams: [] }),
     }),
-    { name: "greenlight-v1", skipHydration: true },
+    { name: "motorcycle-license-1151-v1", skipHydration: true },
   ),
 );
 

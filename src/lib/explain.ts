@@ -4,7 +4,7 @@ const NEG =
   /何者錯誤|何者為非|何者不正確|下列何者錯|錯誤的是|何者不妥|不適當者|何者不當/;
 
 export type Explain = {
-  kind: "sign" | "negation" | "number" | "plain";
+  kind: "figure" | "negation" | "number" | "plain";
   hard: boolean;
   lead: string;
   why: string;
@@ -54,10 +54,10 @@ export function explain(q: Question): Explain {
 
   if (!q.stem) {
     return {
-      kind: "sign",
+      kind: "figure",
       hard: true,
-      lead: `這個標誌的意思是「${tidy(correct)}」。`,
-      why: `不要看成「${clip(wrongs[0], 28)}」或「${clip(wrongs[1], 28)}」。形狀相近時，先看禁止、警告或指示的對象，再對文字。`,
+      lead: `本題正確答案是「${tidy(correct)}」。`,
+      why: `請依官方題庫第 ${q.id} 題的原始圖示判讀；不要把正解與「${clip(wrongs[0], 28)}」或「${clip(wrongs[1], 28)}」混淆。`,
       remember,
     };
   }

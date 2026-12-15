@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { HAZARD_VIDEOS } from "@/lib/bank";
+import { HAZARD_VIDEOS, MOTC_RULES_URL, OFFICIAL_EXAM_URL } from "@/lib/bank";
 
 export const Route = createFileRoute("/hazard")({
   component: HazardPage,
@@ -11,8 +11,7 @@ function HazardPage() {
       <header>
         <h1 className="text-2xl font-semibold">危險感知影片</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted">
-          正式考約 5 題看影片再選答案，影片不在 1,090 題文字題庫裡。下面是公路局公布的 10
-          支練習片。看的時候先找：哪裡會突然有人、車從死角出來、前車為什麼慢下來。
+          官方新制題庫共 1,050 題；你提供的 115.1 PDF 含 808 題文字題，不含危險感知題。正式筆試共 50 題、30 分鐘、85 分及格，其中 15 題為危險感知題（30%）。此頁提供公路局 10 支練習影片，並非完整危險感知題庫。考試規則及交通法規如有更新，請以交通部公告為準。觀看時留意遮蔽物、視線死角與交通參與者可能的動向。
         </p>
       </header>
       <ol className="grid gap-4">
@@ -37,6 +36,22 @@ function HazardPage() {
           </li>
         ))}
       </ol>
+      <a
+        href={OFFICIAL_EXAM_URL}
+        target="_blank"
+        rel="noreferrer"
+        className="inline-flex min-h-11 items-center text-sm text-primary underline"
+      >
+        前往監理服務網完整新制模擬考
+      </a>
+      <a
+        href={MOTC_RULES_URL}
+        target="_blank"
+        rel="noreferrer"
+        className="inline-flex min-h-11 items-center text-sm text-primary underline"
+      >
+        查閱交通部現行交通法規
+      </a>
     </div>
   );
 }

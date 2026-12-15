@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Bookmark, ChevronLeft, ChevronRight, Flag } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { ARCHES, EXAM_SECONDS, PASS_SCORE, POINTS_EACH } from "@/lib/bank";
+import { ARCHES, BANK_SOURCE_URL, EXAM_SECONDS } from "@/lib/bank";
 import { cn } from "@/lib/cn";
 import { explain } from "@/lib/explain";
 import { useProgress } from "@/lib/progress";
@@ -69,10 +69,9 @@ export function Session({
     const seconds = Math.min(EXAM_SECONDS, Math.round((Date.now() - started.current) / 1000));
     addExam({
       at: Date.now(),
-      score: correct * POINTS_EACH,
+      score: Math.round((correct / questions.length) * 100),
       correct,
       total: questions.length,
-      passed: correct * POINTS_EACH >= PASS_SCORE,
       seconds,
     });
   }, [phase, exam, questions, picks, record, addExam]);
@@ -219,14 +218,24 @@ export function Session({
         {q.image && (
           <img
             src={q.image}
-            alt="題目標誌，作答前不提供文字說明"
+            alt="機車題庫題目圖示，請依官方 PDF 判讀"
             className="mx-auto mt-3 max-h-52 w-auto rounded-lg bg-paper object-contain p-3"
           />
         )}
 
         <h2 className="mt-4 text-lg font-semibold leading-relaxed">
-          {q.stem || "這個標誌代表什麼？"}
+          {q.stem || "本題需參照官方題庫圖示作答。"}
         </h2>
+        {!q.stem && (
+          <a
+            href={BANK_SOURCE_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-primary underline"
+          >
+            開啟官方 PDF 對照題號 {q.id} 的圖示
+          </a>
+        )}
 
         <div className="mt-4 grid gap-2" role="group" aria-label="選項">
           {q.options.map((option, i) => {
@@ -365,26 +374,23 @@ function Result({
   onRetake?: () => void;
 }) {
   const correct = questions.filter((q) => picks[q.id] === q.answer).length;
-  const score = correct * POINTS_EACH;
-  const passed = exam ? score >= PASS_SCORE : correct === questions.length;
+  const score = Math.round((correct / questions.length) * 100);
   const misses = questions.filter((q) => picks[q.id] !== q.answer);
   const [open, setOpen] = useState(true);
 
   return (
     <div className="flex flex-col gap-4">
       <section className="rounded-xl bg-ink px-5 py-6 text-surface">
-        <p className="text-xs tracking-wide text-surface/70">{exam ? "模擬考結果" : "這一輪"}</p>
+        <p className="text-xs tracking-wide text-surface/70">{exam ? "文字題練習結果" : "這一輪"}</p>
         <p className="mt-2 font-display text-6xl font-semibold tabular-nums leading-none">
           {exam ? score : correct}
           <span className="ml-2 font-sans text-lg font-medium text-surface/70">
-            {exam ? "分" : ` / ${questions.length}`}
+            {exam ? "% 正確率" : ` / ${questions.length}`}
           </span>
         </p>
         <p className="mt-3 text-sm text-surface/80">
           {exam
-            ? passed
-              ? `及格。對 ${correct} 題，錯 ${questions.length - correct} 題。最多只能錯 7 題。`
-              : `未及格。對 ${correct} 題、${score} 分，85 分才過。錯了 ${questions.length - correct} 題。`
+            ? `答對 ${correct}/${questions.length} 題。這是文字題練習正確率；本站不含正式考試的危險感知與情境題。`
             : `答對 ${correct} 題。錯的留在錯題本，下一輪會先出現。`}
         </p>
         <p className="mt-1 text-xs tabular-nums text-surface/60">
@@ -399,7 +405,7 @@ function Result({
             onClick={onRetake}
             className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 text-sm font-medium text-surface"
           >
-            再考一回
+            再練一回
           </button>
         ) : (
           <Link
@@ -441,7 +447,7 @@ function Result({
                     {note.hard ? "易錯" : ""}
                   </p>
                   <p className="mt-1 text-sm font-medium leading-relaxed">
-                    {item.stem || "標誌題"}
+                    {item.stem || "圖示題（請對照官方 PDF）"}
                   </p>
                   {!ok && pick && (
                     <p className="mt-2 text-sm text-bad">你選了：{item.options[pick - 1]}</p>

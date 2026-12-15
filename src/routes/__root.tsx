@@ -9,11 +9,11 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "綠燈筆試" },
+      { title: "機車筆試練習" },
       {
         name: "description",
         content:
-          "台灣汽車駕照筆試練習。公路局 115 新制 1,090 題，逐題解釋、易錯專練、50 題模擬考。",
+          "台灣機車駕照筆試練習，使用公路局 115.1 版 808 題文字題庫；完整新制題庫共 1,050 題，正式筆試 50 題含 15 題危險感知題。",
       },
       { name: "theme-color", content: "#0b7a4b" },
     ],
