@@ -13,7 +13,7 @@ const NAV = [
     icon: TriangleAlert,
     match: (path: string) => path.startsWith("/practice"),
   },
-  { to: "/exam", label: "模擬考", icon: Timer, match: (path: string) => path.startsWith("/exam") },
+  { to: "/exam", label: "文字題練習", icon: Timer, match: (path: string) => path.startsWith("/exam") },
   {
     to: "/sheet",
     label: "數字",
@@ -41,8 +41,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <span className="size-2.5 rounded-full bg-surface" />
             </span>
             <span className="leading-tight">
-              <span className="block text-sm font-semibold tracking-wide">綠燈筆試</span>
-              <span className="block text-xs text-muted">汽車學科 · 115 新制</span>
+              <span className="block text-sm font-semibold tracking-wide">機車筆試練習</span>
+              <span className="block text-xs text-muted">公路局題庫 · 115.1 版</span>
             </span>
           </Link>
           <nav aria-label="主要" className="hidden items-center gap-1 sm:flex">

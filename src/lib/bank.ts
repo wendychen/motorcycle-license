@@ -2,18 +2,21 @@ import { questions } from "@/data/questions";
 import { competingNumbers, isHard } from "@/lib/explain";
 import type { ArchId, PracticeMode, Question, Stat } from "@/lib/types";
 
-export const BANK_NOTE = "交通部公路局新版汽車筆試題庫（115.5.29）";
-export const BANK_TOTAL = questions.length;
-export const PASS_SCORE = 85;
-export const EXAM_COUNT = 50;
+export const BANK_NOTE = "交通部公路局機車駕照筆試題庫（115.1 版）";
+export const BANK_SOURCE_URL = "https://ws.thb.gov.tw/Download.ashx?u=LzAwMS9VcGxvYWQvNDM2L3JlbGZpbGUvMTI4MjMvMjg5NzYwLzY0YjU0ODk2LWZlMDctNDZiNS1iNzVkLWY5ZmIxZGUwMTM1Zi5wZGY%3d&n=5qmf6LuK6aeV54Wn562G6Kmm6aGM5bqrKOWFqOmDqDgwNOmhjCktMTE1MDIxOC5wZGY%3d&icon=..pdf";
+export const MOTC_RULES_URL = "https://motclaw.motc.gov.tw/";
+export const TEXT_BANK_TOTAL = questions.length;
+export const OFFICIAL_EXAM_URL = "https://www.mvdis.gov.tw/";
+export const EXAM_COUNT = 35;
 export const EXAM_SECONDS = 30 * 60;
-export const POINTS_EACH = 2;
 
 export const ARCHES: {
   id: ArchId;
   numeral: string;
   title: string;
   blurb: string;
+  examShare: number;
+  examQuestions: number;
   from: number;
   to: number;
 }[] = [
@@ -21,25 +24,31 @@ export const ARCHES: {
     id: "arch1",
     numeral: "一",
     title: "正確觀念與態度",
-    blurb: "酒駕、手機、標誌與駕駛道德",
+    blurb: "交通觀念、駕駛態度與法規知識",
+    examShare: 24,
+    examQuestions: 12,
     from: 1,
-    to: 424,
+    to: 480,
   },
   {
     id: "arch2",
     numeral: "二",
     title: "主動停讓文化",
-    blurb: "路口停讓、轉彎、大型車內輪差",
-    from: 425,
-    to: 654,
+    blurb: "路口停讓、行人安全與大型車風險",
+    examShare: 24,
+    examQuestions: 12,
+    from: 481,
+    to: 572,
   },
   {
     id: "arch3",
     numeral: "三",
     title: "安全駕駛能力",
-    blurb: "車距、燈光、事故與行車檢查",
-    from: 655,
-    to: 1090,
+    blurb: "車距、燈光、事故處置與行車安全",
+    examShare: 22,
+    examQuestions: 11,
+    from: 573,
+    to: 808,
   },
 ];
 
@@ -144,7 +153,7 @@ export function selectQuestions(args: {
     return questions.filter((q) => bookmarks[q.id]).slice(0, n);
   }
   if (mode === "signs") {
-    return shuffle(questions.filter((q) => q.image)).slice(0, n);
+    return shuffle(questions.filter((q) => q.image || !q.stem)).slice(0, n);
   }
   if (mode === "unseen") {
     return shuffle(questions.filter((q) => !stats[q.id]?.seen)).slice(0, n);
@@ -163,26 +172,10 @@ export function selectQuestions(args: {
 }
 
 export function pickExam(): Question[] {
-  const quotas: [ArchId, number][] = [
-    ["arch1", 19],
-    ["arch2", 11],
-    ["arch3", 20],
-  ];
-  const picked: Question[] = [];
-  const used = new Set<number>();
-  for (const [arch, count] of quotas) {
-    for (const q of shuffle(questions.filter((item) => item.arch === arch)).slice(0, count)) {
-      picked.push(q);
-      used.add(q.id);
-    }
-  }
-  if (picked.length < EXAM_COUNT) {
-    for (const q of shuffle(questions.filter((item) => !used.has(item.id)))) {
-      picked.push(q);
-      if (picked.length >= EXAM_COUNT) break;
-    }
-  }
-  return shuffle(picked).slice(0, EXAM_COUNT);
+  const textQuestions = ARCHES.flatMap((arch) =>
+    shuffle(questions.filter((q) => q.arch === arch.id)).slice(0, arch.examQuestions),
+  );
+  return shuffle(textQuestions);
 }
 
 export function searchQuestions(query: string): Question[] {

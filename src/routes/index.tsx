@@ -3,7 +3,10 @@ import { useMemo, useState } from "react";
 import {
   ARCHES,
   BANK_NOTE,
-  BANK_TOTAL,
+  TEXT_BANK_TOTAL,
+  BANK_SOURCE_URL,
+  MOTC_RULES_URL,
+  OFFICIAL_EXAM_URL,
   categoryGroups,
   hardSummary,
   questionsInArch,
@@ -38,13 +41,12 @@ function Home() {
   return (
     <div className="flex flex-col gap-6">
       <section className="rounded-xl bg-ink px-5 py-6 text-surface sm:px-7">
-        <p className="text-xs tracking-wide text-surface/65">115 年 6 月 30 日起 · 50 題選擇 · 30 分鐘</p>
+        <p className="text-xs tracking-wide text-surface/65">機車筆試 · 公路局題庫 115.1 版</p>
         <h1 className="mt-2 text-2xl font-semibold leading-snug sm:text-3xl">
           先把會錯的題目練到不會錯。
         </h1>
         <p className="mt-3 max-w-xl text-sm leading-relaxed text-surface/75">
-          正式考 50 題、每題 2 分、85 分及格，最多錯 7 題。其中約 5 題是危險感知影片。這裡用公路局{" "}
-          {BANK_TOTAL.toLocaleString()} 題文字題庫練判斷，每題都寫出為什麼。
+          依你提供的公路局機車題庫 115.1 版整理 808 題文字題；官方完整題庫共 1,050 題。正式筆試為 50 題、30 分鐘、85 分及格，含 15 題危險感知題（30%）；本站提供 35 題文字題練習，依 12／12／11 配比抽題，不含影片題。
         </p>
         <div className="mt-5 flex flex-wrap gap-2">
           <Link
@@ -58,26 +60,26 @@ function Home() {
             to="/exam"
             className="inline-flex min-h-12 items-center rounded-lg bg-surface px-4 text-sm font-semibold text-ink no-underline"
           >
-            模擬考 50 題
+            文字題練習 35 題
           </Link>
         </div>
       </section>
 
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Stat label="做過" value={String(seen)} hint={`/ ${BANK_TOTAL}`} />
+        <Stat label="做過" value={String(seen)} hint={`/ ${TEXT_BANK_TOTAL}`} />
         <Stat label="正確率" value={attempts ? `${accuracy}%` : "—"} hint={attempts ? `${attempts} 次作答` : "還沒開始"} />
         <Stat label="待複習" value={String(review)} hint="錯比對多的題" />
-        <Stat label="最佳模擬" value={exams.length ? String(best) : "—"} hint={exams.length ? "分" : "尚未應考"} />
+        <Stat label="最佳正確率" value={exams.length ? `${best}%` : "—"} hint={exams.length ? "文字題練習" : "尚未練習"} />
       </section>
 
       {hardSeen.attempts > 0 && (
         <p className="text-sm text-muted">
-          易錯題正確率 {hardSeen.rate}%。數字題、否定題和標誌題決定能不能穩過 85。
+          易錯題正確率 {hardSeen.rate}%。數字題、否定題和圖示題值得多花時間。
         </p>
       )}
 
       <section>
-        <h2 className="text-sm font-semibold">三個架構</h2>
+        <h2 className="text-sm font-semibold">機車文字題庫三個架構</h2>
         <ol className="mt-3 grid gap-3">
           {ARCHES.map((arch) => {
             const list = questionsInArch(arch.id);
@@ -88,7 +90,7 @@ function Home() {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-xs text-muted">
-                      架構{arch.numeral} · {arch.from}–{arch.to}
+                      架構{arch.numeral} · {arch.from}–{arch.to} · 正式配比 {arch.examShare}%
                     </p>
                     <h3 className="mt-1 font-semibold">{arch.title}</h3>
                     <p className="mt-1 text-sm text-muted">{arch.blurb}</p>
@@ -140,8 +142,8 @@ function Home() {
         <Tool
           to="/practice"
           search={{ ...searchEmpty, mode: "signs", n: 15 }}
-          title="標誌圖"
-          body="185 題看圖作答。形狀相近的最容易混。"
+          title="圖示題"
+          body="依官方題庫題號作答；需圖示時可開啟原始 PDF 對照。"
         />
         <Tool
           to="/practice"
@@ -150,7 +152,7 @@ function Home() {
           body="只抽這台裝置沒出現過的題。"
         />
         <Tool to="/sheet" title="必背數字" body="罰鍰、距離、速度、年限。選項故意放得很近。" />
-        <Tool to="/hazard" title="危險感知影片" body="公路局 10 支影片。正式考大約抽 5 題。" />
+        <Tool to="/hazard" title="危險感知影片" body="正式考試有 15 題危險感知題（30%）；808 題文字 PDF 不含此類題目。本站另提供公路局 10 支練習影片。" />
         <Tool
           to="/practice"
           search={{ ...searchEmpty, mode: "bookmarks", n: 20 }}
@@ -192,7 +194,12 @@ function Home() {
       </section>
 
       <footer className="border-t border-line pt-4 text-xs leading-relaxed text-faint">
-        題目與答案整理自{BANK_NOTE}，題號對得上官方題庫。解釋是依正確選項寫的讀書筆記，不是公路局釋義。進度只存在這台裝置。
+        題目與答案依{BANK_NOTE}整理；此 PDF 是完整 1,050 題新制題庫中的 808 題文字題，圖示題請以官方 PDF 為準。解釋是讀書筆記，並非主管機關釋義；法規如有更新，請以交通部法規查詢系統公告為準。進度只存在這台裝置。
+        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
+          <a href={BANK_SOURCE_URL} target="_blank" rel="noreferrer" className="min-h-10 text-primary underline">開啟公路局機車題庫 PDF</a>
+          <a href={MOTC_RULES_URL} target="_blank" rel="noreferrer" className="min-h-10 text-primary underline">交通部法規查詢系統</a>
+          <a href={OFFICIAL_EXAM_URL} target="_blank" rel="noreferrer" className="min-h-10 text-primary underline">監理服務網完整新制模擬考</a>
+        </div>
         <div className="mt-3">
           {confirmReset ? (
             <span className="flex flex-wrap items-center gap-2">

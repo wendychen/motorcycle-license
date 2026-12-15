@@ -45,7 +45,7 @@ export const Route = createFileRoute("/practice")({
 const TITLES: Record<PracticeMode, string> = {
   traps: "易錯專練",
   mistakes: "錯題本",
-  signs: "標誌圖",
+  signs: "圖示題（請對照官方 PDF）",
   unseen: "還沒做過",
   bookmarks: "收藏",
   arch: "架構練習",
@@ -97,7 +97,7 @@ function PracticePage() {
             : search.mode === "bookmarks"
               ? "作答時按書籤，收藏的題會集中在這裡。"
               : search.mode === "unseen"
-                ? "這台裝置上的題都做過了。可以回頭刷易錯，或直接模擬考。"
+                ? "這台裝置上的題都做過了。可以回頭刷易錯，或開始文字題練習。"
                 : "這個範圍沒有題目。"}
         </p>
         <Link
