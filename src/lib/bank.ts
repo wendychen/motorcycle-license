@@ -1,11 +1,17 @@
 import { questions } from "@/data/questions";
+import { questionImages } from "@/data/question-images";
 import { competingNumbers, isHard } from "@/lib/explain";
 import type { ArchId, PracticeMode, Question, Stat } from "@/lib/types";
+
+const questionBank: Question[] = questions.map((question) => ({
+  ...question,
+  image: questionImages[question.id] ?? question.image,
+}));
 
 export const BANK_NOTE = "交通部公路局機車駕照筆試題庫（115.1 版）";
 export const BANK_SOURCE_URL = "https://ws.thb.gov.tw/Download.ashx?u=LzAwMS9VcGxvYWQvNDM2L3JlbGZpbGUvMTI4MjMvMjg5NzYwLzY0YjU0ODk2LWZlMDctNDZiNS1iNzVkLWY5ZmIxZGUwMTM1Zi5wZGY%3d&n=5qmf6LuK6aeV54Wn562G6Kmm6aGM5bqrKOWFqOmDqDgwNOmhjCktMTE1MDIxOC5wZGY%3d&icon=..pdf";
 export const MOTC_RULES_URL = "https://motclaw.motc.gov.tw/";
-export const TEXT_BANK_TOTAL = questions.length;
+export const TEXT_BANK_TOTAL = questionBank.length;
 export const OFFICIAL_EXAM_URL = "https://www.mvdis.gov.tw/";
 export const EXAM_COUNT = 35;
 export const EXAM_SECONDS = 30 * 60;
@@ -65,7 +71,7 @@ export const HAZARD_VIDEOS = [
   "https://space2.thb.gov.tw/d/s/18RCOHWihKbDJm2hAaqdqCjJXj54t40x/U174b78Ed4R-7xaae5f6OSyNxdFBfn4O--LagTGajOw0",
 ];
 
-const byId = new Map(questions.map((q) => [q.id, q]));
+const byId = new Map(questionBank.map((q) => [q.id, q]));
 
 export function getQuestion(id: number) {
   return byId.get(id);
@@ -76,14 +82,14 @@ export function archOf(id: ArchId) {
 }
 
 export function questionsInArch(id: ArchId) {
-  return questions.filter((q) => q.arch === id);
+  return questionBank.filter((q) => q.arch === id);
 }
 
 export type CategoryGroup = { arch: ArchId; name: string; count: number; hard: number };
 
 export function categoryGroups(): CategoryGroup[] {
   const map = new Map<string, CategoryGroup>();
-  for (const q of questions) {
+  for (const q of questionBank) {
     const key = `${q.arch}::${q.category}`;
     let row = map.get(key);
     if (!row) {
@@ -97,7 +103,7 @@ export function categoryGroups(): CategoryGroup[] {
 }
 
 export function numberCards() {
-  return questions
+  return questionBank
     .map((q) => {
       const nums = competingNumbers(q);
       if (!nums) return null;
@@ -141,7 +147,7 @@ export function selectQuestions(args: {
     return q ? [q] : [];
   }
   if (mode === "mistakes") {
-    return questions
+    return questionBank
       .filter((q) => {
         const s = stats[q.id];
         return !!s && s.wrong > s.right;
@@ -150,30 +156,30 @@ export function selectQuestions(args: {
       .slice(0, n);
   }
   if (mode === "bookmarks") {
-    return questions.filter((q) => bookmarks[q.id]).slice(0, n);
+    return questionBank.filter((q) => bookmarks[q.id]).slice(0, n);
   }
   if (mode === "signs") {
-    return shuffle(questions.filter((q) => q.image || !q.stem)).slice(0, n);
+    return shuffle(questionBank.filter((q) => q.image || !q.stem)).slice(0, n);
   }
   if (mode === "unseen") {
-    return shuffle(questions.filter((q) => !stats[q.id]?.seen)).slice(0, n);
+    return shuffle(questionBank.filter((q) => !stats[q.id]?.seen)).slice(0, n);
   }
   if (mode === "arch") {
     const id = (args.arch || "arch1") as ArchId;
-    return shuffle(questions.filter((q) => q.arch === id)).slice(0, n);
+    return shuffle(questionBank.filter((q) => q.arch === id)).slice(0, n);
   }
   if (mode === "category") {
-    return shuffle(questions.filter((q) => q.category === args.cat)).slice(0, n);
+    return shuffle(questionBank.filter((q) => q.category === args.cat)).slice(0, n);
   }
   if (mode === "traps") {
-    return reviewFirst(questions.filter(isHard)).slice(0, n);
+    return reviewFirst(questionBank.filter(isHard)).slice(0, n);
   }
-  return shuffle(questions).slice(0, n);
+  return shuffle(questionBank).slice(0, n);
 }
 
 export function pickExam(): Question[] {
   const textQuestions = ARCHES.flatMap((arch) =>
-    shuffle(questions.filter((q) => q.arch === arch.id)).slice(0, arch.examQuestions),
+    shuffle(questionBank.filter((q) => q.arch === arch.id)).slice(0, arch.examQuestions),
   );
   return shuffle(textQuestions);
 }
@@ -186,7 +192,7 @@ export function searchQuestions(query: string): Question[] {
     return hit ? [hit] : [];
   }
   const hits: Question[] = [];
-  for (const item of questions) {
+  for (const item of questionBank) {
     const blob = `${item.stem} ${item.options.join(" ")} ${item.category}`.toLowerCase();
     if (blob.includes(q)) hits.push(item);
     if (hits.length >= 12) break;
@@ -197,7 +203,7 @@ export function searchQuestions(query: string): Question[] {
 export function hardSummary(stats: Record<number, Stat>) {
   let right = 0;
   let attempts = 0;
-  for (const q of questions) {
+  for (const q of questionBank) {
     if (!isHard(q)) continue;
     const stat = stats[q.id];
     if (!stat) continue;

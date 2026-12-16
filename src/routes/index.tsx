@@ -43,7 +43,7 @@ function Home() {
       <section className="rounded-xl bg-ink px-5 py-6 text-surface sm:px-7">
         <p className="text-xs tracking-wide text-surface/65">機車筆試 · 公路局題庫 115.1 版</p>
         <h1 className="mt-2 text-2xl font-semibold leading-snug sm:text-3xl">
-          先把會錯的題目練到不會錯。
+          轉油門可以很猛，選答案要很穩。
         </h1>
         <p className="mt-3 max-w-xl text-sm leading-relaxed text-surface/75">
           依你提供的公路局機車題庫 115.1 版整理 808 題文字題；官方完整題庫共 1,050 題。正式筆試為 50 題、30 分鐘、85 分及格，含 15 題危險感知題（30%）；本站提供 35 題文字題練習，依 12／12／11 配比抽題，不含影片題。
@@ -143,7 +143,7 @@ function Home() {
           to="/practice"
           search={{ ...searchEmpty, mode: "signs", n: 15 }}
           title="圖示題"
-          body="依官方題庫題號作答；需圖示時可開啟原始 PDF 對照。"
+          body="圖示題直接附上官方題庫插圖，按圖判讀。"
         />
         <Tool
           to="/practice"
@@ -194,7 +194,7 @@ function Home() {
       </section>
 
       <footer className="border-t border-line pt-4 text-xs leading-relaxed text-faint">
-        題目與答案依{BANK_NOTE}整理；此 PDF 是完整 1,050 題新制題庫中的 808 題文字題，圖示題請以官方 PDF 為準。解釋是讀書筆記，並非主管機關釋義；法規如有更新，請以交通部法規查詢系統公告為準。進度只存在這台裝置。
+        題目與答案依{BANK_NOTE}整理；此 PDF 是完整 1,050 題新制題庫中的 808 題文字題，圖示題已附上題庫原圖。法規如有更新，請以交通部法規查詢系統公告為準。進度只存在這台裝置。
         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
           <a href={BANK_SOURCE_URL} target="_blank" rel="noreferrer" className="min-h-10 text-primary underline">開啟公路局機車題庫 PDF</a>
           <a href={MOTC_RULES_URL} target="_blank" rel="noreferrer" className="min-h-10 text-primary underline">交通部法規查詢系統</a>

@@ -45,7 +45,7 @@ export const Route = createFileRoute("/practice")({
 const TITLES: Record<PracticeMode, string> = {
   traps: "易錯專練",
   mistakes: "錯題本",
-  signs: "圖示題（請對照官方 PDF）",
+  signs: "圖示題練習（題目附圖）",
   unseen: "還沒做過",
   bookmarks: "收藏",
   arch: "架構練習",
@@ -81,7 +81,7 @@ function PracticePage() {
         ? search.cat || "分類"
         : search.mode === "one"
           ? `題號 ${search.id}`
-          : `${search.n} 題，答完立刻看解釋`;
+          : `${search.n} 題，答完核對正確答案`;
 
   if (!list) {
     return <p className="text-sm text-muted">正在抽題。</p>;
