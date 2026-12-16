@@ -228,13 +228,13 @@ export function Session({
         {q.image && (
           <img
             src={q.image}
-            alt="機車題庫題目圖示，請依官方 PDF 判讀"
+            alt={`官方題庫第 ${q.id} 題插圖`}
             className="mx-auto mt-3 max-h-52 w-auto rounded-lg bg-paper object-contain p-3"
           />
         )}
 
         <h2 className="mt-4 text-lg font-semibold leading-relaxed">
-          {q.stem || "本題需參照官方題庫圖示作答。"}
+          {q.stem || "請依上方官方題庫插圖判讀。"}
         </h2>
         {!q.stem && (
           <a
@@ -243,7 +243,7 @@ export function Session({
             rel="noreferrer"
             className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-primary underline"
           >
-            開啟官方 PDF 對照題號 {q.id} 的圖示
+            查看官方 PDF 原題（第 {q.id} 題）
           </a>
         )}
 
@@ -292,11 +292,6 @@ export function Session({
               {picks[q.id] === q.answer ? "答對" : "這題記下來"}
               {note.hard ? " · 易錯" : ""}
             </p>
-            <p className="mt-1 text-sm font-medium leading-relaxed">{note.lead}</p>
-            <p className="mt-1 text-sm leading-relaxed text-muted">{note.why}</p>
-            {note.remember && (
-              <p className="mt-2 text-sm font-medium leading-relaxed text-ink">{note.remember}</p>
-            )}
           </div>
         )}
 
@@ -463,7 +458,7 @@ function Result({
           onClick={() => setOpen((v) => !v)}
           className="text-sm font-semibold"
         >
-          {open ? "收合" : "展開"}解析 · {misses.length ? `${misses.length} 題需複習` : "全對"}
+          {open ? "收合" : "展開"}作答紀錄 · {misses.length ? `${misses.length} 題需複習` : "全對"}
         </button>
         {open && (
           <ol className="mt-3 grid gap-3">
@@ -479,15 +474,20 @@ function Result({
                     {note.hard ? "易錯" : ""}
                   </p>
                   <p className="mt-1 text-sm font-medium leading-relaxed">
-                    {item.stem || "圖示題（請對照官方 PDF）"}
+                    {item.stem || "圖示題，請依上方插圖判讀。"}
                   </p>
+                  {item.image && (
+                    <img
+                      src={item.image}
+                      alt={`官方題庫第 ${item.id} 題插圖`}
+                      className="mt-3 max-h-52 w-auto rounded-lg bg-paper object-contain p-3"
+                    />
+                  )}
                   {!ok && pick && (
                     <p className="mt-2 text-sm text-bad">你選了：{item.options[pick - 1]}</p>
                   )}
                   {!ok && !pick && <p className="mt-2 text-sm text-bad">這題空白。</p>}
-                  <p className="mt-2 text-sm leading-relaxed">{note.lead}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-muted">{note.why}</p>
-                  {note.remember && <p className="mt-2 text-sm font-medium">{note.remember}</p>}
+                  <p className="mt-2 text-sm font-medium leading-relaxed">{note.lead}</p>
                 </li>
               );
             })}
