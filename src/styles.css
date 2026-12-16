@@ -35,7 +35,12 @@
     font-family: var(--font-sans);
     text-rendering: optimizeLegibility;
   }
+
+  .question-index-row {
+    background-color: color-mix(in srgb, var(--color-primary) var(--practice-depth, 0%), var(--color-surface));
+  }
 }
+
 
 @media (prefers-reduced-motion: reduce) {
   *,

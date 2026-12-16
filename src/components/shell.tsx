@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { Hash, House, Timer, TriangleAlert } from "lucide-react";
+import { Hash, House, ListChecks, Timer, TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useProgress } from "@/lib/progress";
 
@@ -13,7 +13,9 @@ const NAV = [
     icon: TriangleAlert,
     match: (path: string) => path.startsWith("/practice"),
   },
+  { to: "/questions", label: "題目", icon: ListChecks, match: (path: string) => path.startsWith("/questions") },
   { to: "/exam", label: "文字題練習", icon: Timer, match: (path: string) => path.startsWith("/exam") },
+
   {
     to: "/sheet",
     label: "數字",
@@ -72,7 +74,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         aria-label="行動"
         className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 backdrop-blur sm:hidden"
       >
-        <ul className="grid grid-cols-4 pb-[env(safe-area-inset-bottom)]">
+        <ul className="grid grid-cols-5 pb-[env(safe-area-inset-bottom)]">
           {NAV.map((item) => {
             const on = item.match(path);
             const Icon = item.icon;
