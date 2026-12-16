@@ -40,28 +40,36 @@ function Home() {
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="rounded-xl bg-ink px-5 py-6 text-surface sm:px-7">
-        <p className="text-xs tracking-wide text-surface/65">機車筆試 · 公路局題庫 115.1 版</p>
-        <h1 className="mt-2 text-2xl font-semibold leading-snug sm:text-3xl">
-          轉油門可以很猛，選答案要很穩。
-        </h1>
-        <p className="mt-3 max-w-xl text-sm leading-relaxed text-surface/75">
-          依你提供的公路局機車題庫 115.1 版整理 808 題文字題；官方完整題庫共 1,050 題。正式筆試為 50 題、30 分鐘、85 分及格，含 15 題危險感知題（30%）；本站提供 35 題文字題練習，依 12／12／11 配比抽題，不含影片題。
-        </p>
-        <div className="mt-5 flex flex-wrap gap-2">
-          <Link
-            to="/practice"
-            search={{ ...searchEmpty, mode: "traps", n: 15 }}
-            className="inline-flex min-h-12 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-surface no-underline"
-          >
-            易錯 15 題
-          </Link>
-          <Link
-            to="/exam"
-            className="inline-flex min-h-12 items-center rounded-lg bg-surface px-4 text-sm font-semibold text-ink no-underline"
-          >
-            文字題練習 35 題
-          </Link>
+      <section className="relative isolate flex min-h-80 flex-col justify-end overflow-hidden rounded-2xl bg-ink px-5 py-6 text-surface sm:min-h-96 sm:px-8 sm:py-8">
+        <img
+          src="/motorcycle-hero.png"
+          alt="停在台灣山路觀景處的深綠色街車，遠方是晨霧中的山巒"
+          className="absolute inset-0 -z-20 size-full object-cover object-[62%_center]"
+        />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-r from-ink/95 via-ink/75 to-ink/20" />
+        <div className="max-w-xl">
+          <p className="text-xs font-medium tracking-[0.16em] text-surface/75">機車筆試・公路局題庫 115.1 版</p>
+          <h1 className="mt-3 text-balance text-3xl font-semibold leading-tight sm:text-4xl">
+            轉油門可以很猛，<br className="hidden sm:block" />選答案要很穩。
+          </h1>
+          <p className="mt-3 max-w-lg text-sm leading-relaxed text-surface/85">
+            808 題文字題，從易錯題到正式配比模擬，一步步把考照準備好。正式筆試 50 題、30 分鐘，85 分及格。
+          </p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <Link
+              to="/practice"
+              search={{ ...searchEmpty, mode: "traps", n: 15 }}
+              className="inline-flex min-h-12 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-surface no-underline transition-colors hover:bg-primary-2"
+            >
+              從易錯 15 題開始
+            </Link>
+            <Link
+              to="/exam"
+              className="inline-flex min-h-12 items-center rounded-lg border border-surface/50 bg-surface/10 px-4 text-sm font-semibold text-surface no-underline backdrop-blur-sm transition-colors hover:bg-surface/20"
+            >
+              文字題模擬考
+            </Link>
+          </div>
         </div>
       </section>
 
