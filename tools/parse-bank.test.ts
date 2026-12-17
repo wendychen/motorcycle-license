@@ -69,6 +69,21 @@ describe("figure question typos", () => {
   });
 });
 
+describe("option typos", () => {
+  it("drops a stray closing bracket at the start of an option", () => {
+    const { questions } = parseBank(`━━━━
+正確觀念與態度
+━━━━
+貨物裝載
+題號 答案
+1
+1
+(1))險升坡(2)險降坡(3)）碼頭。
+`);
+    expect(questions[0].options).toEqual(["險升坡", "險降坡", "碼頭"]);
+  });
+});
+
 describe("normalizeText", () => {
   it("keeps spaces between numbers and CJK but drops CJK-CJK gaps", () => {
     expect(normalizeText("吊銷駕 照 3 年")).toBe("吊銷駕照 3 年");

@@ -138,6 +138,13 @@ const zhTW = {
     relatedTitle: (scene: string) => `${scene}的相關題目`,
     practiseSpot: (name: string, n: number) => `${name} 練 ${n} 題`,
     explore: "探索",
+    fitAll: "全部顯示",
+    collapseList: "收合清單",
+    expandList: "展開清單",
+    zoomIn: "放大",
+    zoomOut: "縮小",
+    zoomHint: "拖曳旋轉，滾輪或雙指縮放",
+    dragPanel: "拖曳移動面板（方向鍵也可以，連按兩下還原位置）",
     done: "完成",
   },
   practice: {

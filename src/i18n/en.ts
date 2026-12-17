@@ -173,6 +173,13 @@ const en: Messages = {
     relatedTitle: (scene) => `Related questions: ${scene}`,
     practiseSpot: (name, n) => `${name} · practise ${n}`,
     explore: "Explore",
+    fitAll: "Fit all",
+    collapseList: "Collapse list",
+    expandList: "Expand list",
+    zoomIn: "Zoom in",
+    zoomOut: "Zoom out",
+    zoomHint: "Drag to rotate · scroll or pinch to zoom",
+    dragPanel: "Drag to move the panel (arrow keys work too; double-click to reset)",
     done: "Done",
   },
   practice: {

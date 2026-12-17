@@ -45,7 +45,10 @@ export function normalizeText(s: string): string {
 
 /** Strip trailing sentence punctuation that the bank applies inconsistently to options. */
 function tidyOption(s: string): string {
-  return normalizeText(s).replace(/[。．.]+$/, "");
+  // A closing bracket at the start is a source typo, e.g. "(1))險升坡" in Q512, "）減速慢行" in Q364.
+  return normalizeText(s)
+    .replace(/^[)）]+\s*/, "")
+    .replace(/[。．.]+$/, "");
 }
 
 /** Split a question body into stem and the three options marked (1) (2) (3). */

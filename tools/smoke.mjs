@@ -214,6 +214,61 @@ console.log("\ninteractions");
   await page.close();
 }
 
+// Related-questions panel can be dragged out of the way and stays there after a reload.
+{
+  const { page, errors } = await newPage(VIEWPORTS.desktop, { locale: "en" });
+  await page.goto(base + "/", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Related questions" }).click();
+  const handle = page.getByRole("button", { name: /^Drag to move the panel/ });
+  const before = await handle.boundingBox();
+  await page.mouse.move(before.x + 40, before.y + before.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(1100, 120, { steps: 8 });
+  await page.mouse.up();
+  const after = await handle.boundingBox();
+  await page.screenshot({ path: "screenshots/panel-dragged.png" });
+  await page.reload({ waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Related questions" }).click();
+  const reloaded = await page
+    .getByRole("button", { name: /^Drag to move the panel/ })
+    .boundingBox();
+  check(
+    after.y < before.y - 200 &&
+      after.x > before.x + 300 &&
+      Math.abs(reloaded.x - after.x) < 2 &&
+      !errors.length,
+    "related-questions panel drags and keeps its place",
+    `before=${JSON.stringify(before)} after=${JSON.stringify(after)} reloaded=${JSON.stringify(reloaded)}`,
+  );
+  await page.close();
+}
+
+// Fit all: with the overlay on, every label is on screen and clear of our controls (phone).
+{
+  const { page, errors } = await newPage(VIEWPORTS.mobile, { locale: "en" });
+  await page.goto(base + "/", { waitUntil: "networkidle" });
+  await page.locator("main canvas").first().waitFor({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Garage & before you ride", exact: true }).click();
+  await page.getByRole("button", { name: "Related questions" }).click();
+  await page.waitForTimeout(7000);
+  const W = VIEWPORTS.mobile.width;
+  const bottom = (await page.getByRole("button", { name: "Related questions" }).boundingBox()).y;
+  const labels = page.getByRole("button", { name: /· practise \d+$/ });
+  const n = await labels.count();
+  let visible = 0;
+  for (let i = 0; i < n; i++) {
+    const bb = await labels.nth(i).boundingBox();
+    if (bb && bb.x >= 0 && bb.y >= 0 && bb.x + bb.width <= W && bb.y + bb.height <= bottom)
+      visible++;
+  }
+  check(
+    n > 0 && visible === n && !errors.length,
+    "fit all shows every label on a phone",
+    `${visible}/${n}`,
+  );
+  await page.close();
+}
+
 // Explore: interface hides, Done brings it back.
 {
   const { page } = await newPage(VIEWPORTS.mobile, { locale: "en" });

@@ -1,12 +1,27 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Check, Menu, MousePointer2, Rotate3d, Waypoints } from "lucide-react";
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import {
+  Check,
+  ChevronDown,
+  ChevronUp,
+  GripHorizontal,
+  Maximize,
+  Menu,
+  Minus,
+  MousePointer2,
+  Plus,
+  Rotate3d,
+  Waypoints,
+} from "lucide-react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import type { LabelBounds } from "@/components/three/hotspot-labels";
+import type { FitInsets } from "@/components/three/scene-canvas";
 import { SCENE_ANCHORS } from "@/components/three/anchors";
 import { LanguageMenu } from "@/components/language-menu";
 import { SiteMenu } from "@/components/site-menu";
 import { useLocale, useT } from "@/i18n";
 import { practiceSearch } from "@/lib/bank";
 import { cn } from "@/lib/cn";
+import { useDraggable } from "@/lib/use-draggable";
 import { idsForHotspot, idsForScene, SCENES, type HotspotId, type SceneId } from "@/lib/scenes";
 
 export const Route = createFileRoute("/")({
@@ -40,6 +55,69 @@ function Landing() {
   /** Explore: interface hidden, drag/swipe to look around (also on touch screens). */
   const [exploring, setExploring] = useState(false);
   const navigate = useNavigate();
+  const panel = useDraggable("landing-related-panel");
+  // Bump to frame every label (0 = the scene's normal view); bump zoom for the +/− buttons.
+  const [fitToken, setFitToken] = useState(0);
+  const [zoomCmd, setZoomCmd] = useState<{ token: number; factor: number } | null>(null);
+  const fitAll = () => {
+    setFitInsets(measureInsets());
+    setFitToken((n) => n + 1);
+  };
+  // The list panel starts collapsed on phones so the scene stays visible above it.
+  const [panelOpen, setPanelOpen] = useState(true);
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const isNarrow = window.matchMedia("(max-width: 767px)").matches;
+    setNarrow(isNarrow);
+    setPanelOpen(!isNarrow);
+  }, []);
+  const headerRef = useRef<HTMLElement>(null);
+  const controlsRef = useRef<HTMLDivElement>(null);
+  const [fitInsets, setFitInsets] = useState<FitInsets>({ top: 0.1, bottom: 0.3 });
+  /**
+   * Screen fractions covered by our own controls (header, bottom buttons, the list panel
+   * wherever it sits), measured from the real layout so fit-all frames the labels in the
+   * free area.
+   */
+  const measureInsets = (): FitInsets => {
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    if (exploring) return { top: 0.08, bottom: 0.12 };
+    const insets = {
+      top: (headerRef.current?.getBoundingClientRect().bottom ?? 0) / H,
+      bottom: 1 - (controlsRef.current?.getBoundingClientRect().top ?? H) / H,
+      left: 0,
+      right: 0,
+    };
+    const p = panel.ref.current?.getBoundingClientRect();
+    if (overlay && p && p.height > 0) {
+      if (p.width > W * 0.6) insets.bottom = Math.max(insets.bottom, 1 - p.top / H);
+      else if (p.left + p.width / 2 < W / 2) insets.left = p.right / W;
+      else insets.right = 1 - p.left / W;
+    }
+    return insets;
+  };
+  const zoomBy = (factor: number) => setZoomCmd((z) => ({ token: (z?.token ?? 0) + 1, factor }));
+  // Turning the overlay on (or switching scenes with it on) frames all its labels.
+  // The overview ("Fit all") is on demand only; toggling the overlay or switching scenes
+  // returns to the scene's normal, in-the-scene view. Labels rearrange themselves instead.
+  useEffect(() => {
+    setFitToken(0);
+  }, [overlay, scene]);
+
+  /** Screen space label cards may use, measured from the real layout every frame. */
+  const getLabelBounds = (): LabelBounds => {
+    const H = window.innerHeight;
+    if (exploring) return { top: 72, bottom: H - 8, avoid: [] };
+    const avoid = [];
+    const p = panel.ref.current?.getBoundingClientRect();
+    if (p && p.height > 0) avoid.push({ x: p.left, y: p.top, w: p.width, h: p.height });
+    return {
+      top: headerRef.current?.getBoundingClientRect().bottom ?? 72,
+      bottom: controlsRef.current?.getBoundingClientRect().top ?? H,
+      avoid,
+    };
+  };
 
   useEffect(() => {
     if (!exploring) return;
@@ -100,6 +178,11 @@ function Landing() {
               interactive={finePointer || exploring}
               sway={!finePointer && !exploring}
               labels={overlay ? labels : undefined}
+              zoomable={exploring}
+              fitToken={fitToken}
+              fitInsets={fitInsets}
+              getLabelBounds={getLabelBounds}
+              zoomCommand={zoomCmd}
               onPlace={practisePlace}
               onQuestion={practiseQuestion}
               labelText={{ practise: t.landing.practiseSpot, question: t.scenes.questionLink }}
@@ -112,14 +195,52 @@ function Landing() {
       )}
 
       {exploring && (
-        <button
-          type="button"
-          onClick={() => setExploring(false)}
-          className="absolute right-4 top-4 z-20 inline-flex min-h-11 items-center gap-2 rounded-full bg-surface px-4 text-sm font-semibold text-ink shadow-lg md:right-6 md:top-6"
-        >
-          <Check className="size-4" aria-hidden="true" />
-          {t.landing.done}
-        </button>
+        <>
+          <button
+            type="button"
+            onClick={() => setExploring(false)}
+            className="absolute right-4 top-4 z-50 inline-flex min-h-11 items-center gap-2 rounded-full bg-surface px-4 text-sm font-semibold text-ink shadow-lg md:right-6 md:top-6"
+          >
+            <Check className="size-4" aria-hidden="true" />
+            {t.landing.done}
+          </button>
+          <div className="absolute bottom-6 right-4 z-50 flex flex-col items-end gap-2 md:right-6">
+            <div className="flex flex-col overflow-hidden rounded-2xl bg-ink/70 ring-1 ring-surface/25 backdrop-blur-md">
+              <button
+                type="button"
+                onClick={() => zoomBy(0.75)}
+                aria-label={t.landing.zoomIn}
+                title={t.landing.zoomIn}
+                className="grid size-12 place-items-center text-surface hover:bg-surface/15"
+              >
+                <Plus className="size-5" aria-hidden="true" />
+              </button>
+              <span className="h-px bg-surface/20" aria-hidden="true" />
+              <button
+                type="button"
+                onClick={() => zoomBy(1.33)}
+                aria-label={t.landing.zoomOut}
+                title={t.landing.zoomOut}
+                className="grid size-12 place-items-center text-surface hover:bg-surface/15"
+              >
+                <Minus className="size-5" aria-hidden="true" />
+              </button>
+            </div>
+            {overlay && (
+              <button
+                type="button"
+                onClick={fitAll}
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ink/70 px-4 text-sm font-medium text-surface ring-1 ring-surface/25 backdrop-blur-md hover:bg-surface/15"
+              >
+                <Maximize className="size-4" aria-hidden="true" />
+                {t.landing.fitAll}
+              </button>
+            )}
+            <p className="rounded-full bg-ink/60 px-3 py-1 text-xs text-surface/80 backdrop-blur-md">
+              {t.landing.zoomHint}
+            </p>
+          </div>
+        </>
       )}
       <div className={cn("contents", exploring && "hidden")}>
         <div
@@ -131,7 +252,10 @@ function Landing() {
           className="pointer-events-none absolute inset-x-0 bottom-0 h-[55%] bg-linear-to-t from-ink/85 via-ink/35 to-transparent"
         />
 
-        <header className="absolute inset-x-0 top-0 z-40 flex items-center justify-between gap-3 p-4 md:p-6">
+        <header
+          ref={headerRef}
+          className="absolute inset-x-0 top-0 z-40 flex items-center justify-between gap-3 p-4 md:p-6"
+        >
           <Link to="/" className="flex min-h-11 items-center gap-2.5 text-surface no-underline">
             <span
               aria-hidden="true"
@@ -158,13 +282,50 @@ function Landing() {
         <div className="absolute inset-x-0 bottom-0 flex flex-col gap-5 p-4 md:p-8 lg:gap-6">
           {overlay ? (
             <section
+              ref={panel.ref}
               aria-label={t.landing.relatedTitle(current.name[locale])}
-              className="relative z-40 max-h-[34dvh] w-full md:max-h-[42dvh] max-w-lg overflow-y-auto rounded-2xl bg-ink/80 p-3 ring-1 ring-surface/15 backdrop-blur-md md:p-4"
+              style={
+                panel.pos ? { position: "fixed", left: panel.pos.x, top: panel.pos.y } : undefined
+              }
+              className={cn(
+                "z-40 flex w-full max-w-lg flex-col rounded-2xl bg-ink/80 ring-1 ring-surface/15 backdrop-blur-md",
+                panel.pos ? "w-[min(32rem,calc(100vw-1rem))] shadow-2xl" : "relative",
+              )}
             >
-              <h2 className="px-1 text-sm font-semibold">
-                {t.landing.relatedTitle(current.name[locale])}
-              </h2>
-              <ul className="mt-2 grid gap-1">
+              {/* Drag handle: move the panel off whatever it covers. Double-click resets it. */}
+              <div
+                {...panel.handleProps}
+                role="button"
+                tabIndex={0}
+                aria-label={t.landing.dragPanel}
+                title={t.landing.dragPanel}
+                className="flex cursor-grab touch-none items-center gap-2 rounded-t-2xl px-4 pt-3 pb-2 select-none active:cursor-grabbing"
+              >
+                <GripHorizontal className="size-4 shrink-0 text-surface/60" aria-hidden="true" />
+                <h2 className="flex-1 text-sm font-semibold">
+                  {t.landing.relatedTitle(current.name[locale])}
+                </h2>
+                <button
+                  type="button"
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onDoubleClick={(e) => e.stopPropagation()}
+                  onClick={() => setPanelOpen((v) => !v)}
+                  aria-expanded={panelOpen}
+                  aria-label={panelOpen ? t.landing.collapseList : t.landing.expandList}
+                  title={panelOpen ? t.landing.collapseList : t.landing.expandList}
+                  className="-my-1 -mr-2 grid size-9 place-items-center rounded-lg text-surface/80 hover:bg-surface/15"
+                >
+                  {panelOpen ? (
+                    <ChevronDown className="size-4" aria-hidden="true" />
+                  ) : (
+                    <ChevronUp className="size-4" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+              <ul
+                hidden={!panelOpen}
+                className="grid max-h-[30dvh] gap-1 overflow-y-auto px-3 pb-3 md:max-h-[38dvh] md:px-4 md:pb-4"
+              >
                 {spots.map((spot) => (
                   <li key={spot.place} className="rounded-xl px-1 py-1.5">
                     <button
@@ -235,7 +396,7 @@ function Landing() {
             </div>
           )}
 
-          <div className="flex flex-wrap gap-2">
+          <div ref={controlsRef} className="flex flex-wrap gap-2">
             <button
               type="button"
               aria-pressed={overlay}
@@ -250,6 +411,16 @@ function Landing() {
               <Waypoints className="size-4" aria-hidden="true" />
               {t.landing.related}
             </button>
+            {overlay && (
+              <button
+                type="button"
+                onClick={fitAll}
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ink/30 px-4 text-sm font-medium text-surface ring-1 ring-surface/35 backdrop-blur-md hover:bg-surface/15"
+              >
+                <Maximize className="size-4" aria-hidden="true" />
+                {t.landing.fitAll}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setExploring(true)}
