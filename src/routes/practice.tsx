@@ -18,6 +18,7 @@ const MODES: PracticeMode[] = [
   "topic",
   "spot",
   "scene",
+  "review",
   "random",
   "one",
 ];
@@ -131,7 +132,10 @@ function PracticePage() {
       <div className="mx-auto max-w-3xl rounded-xl bg-surface p-5 ring-1 ring-line">
         <h1 className="text-lg font-semibold">{t.practice.emptyTitle(title)}</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted">
-          {search.mode === "mistakes" || search.mode === "bookmarks" || search.mode === "unseen"
+          {search.mode === "mistakes" ||
+          search.mode === "bookmarks" ||
+          search.mode === "unseen" ||
+          search.mode === "review"
             ? t.practice.empty[search.mode]
             : t.practice.empty.other}
         </p>

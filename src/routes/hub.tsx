@@ -17,6 +17,7 @@ import {
   searchQuestions,
 } from "@/lib/bank";
 import { needsReview, useProgress } from "@/lib/progress";
+import { dueIds } from "@/lib/review";
 import type { PracticeSearch } from "@/lib/types";
 
 export const Route = createFileRoute("/hub")({
@@ -132,10 +133,17 @@ function Hub() {
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <Tool
           to="/practice"
+          search={practiceSearch({ mode: "review", n: 30 })}
+          title={t.home.tools.review}
+          body={t.home.tools.reviewBody(dueIds(stats).length)}
+        />
+        <Tool
+          to="/practice"
           search={practiceSearch({ mode: "mistakes", n: 20 })}
           title={t.home.tools.mistakes}
           body={t.home.tools.mistakesBody(review)}
         />
+        <Tool to="/mistakes" title={t.mistakes.title} body={t.mistakes.hubBody} />
         <Tool
           to="/practice"
           search={practiceSearch({ mode: "signs", n: 15 })}
@@ -268,7 +276,7 @@ function Tool({
   title,
   body,
 }: {
-  to: "/practice" | "/sheet" | "/hazard";
+  to: "/practice" | "/sheet" | "/hazard" | "/mistakes";
   search?: PracticeSearch;
   title: string;
   body: string;

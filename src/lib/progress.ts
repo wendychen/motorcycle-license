@@ -23,13 +23,14 @@ type State = {
   reset: () => void;
 };
 
-export function nextStat(prev: Stat | undefined, ok: boolean): Stat {
+export function nextStat(prev: Stat | undefined, ok: boolean, now = Date.now()): Stat {
   const s = prev ?? { seen: 0, right: 0, wrong: 0, streak: 0 };
   return {
     seen: s.seen + 1,
     right: s.right + (ok ? 1 : 0),
     wrong: s.wrong + (ok ? 0 : 1),
     streak: ok ? s.streak + 1 : 0,
+    last: now,
   };
 }
 

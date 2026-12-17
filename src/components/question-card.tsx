@@ -1,4 +1,5 @@
 import { Bookmark, Flag } from "lucide-react";
+import { QuestionExtras } from "@/components/question-extras";
 import { useLocale, useT } from "@/i18n";
 import { bankPdfUrl, questionText } from "@/lib/bank";
 import { cn } from "@/lib/cn";
@@ -102,6 +103,8 @@ export function QuestionCard({
       <p className="sr-only" aria-live="polite">
         {revealed ? (pick === q.answer ? t.question.correct : t.question.incorrect) : ""}
       </p>
+
+      {revealed && <QuestionExtras q={q} />}
 
       <MemoBox id={q.id} />
     </article>

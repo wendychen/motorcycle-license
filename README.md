@@ -91,6 +91,22 @@ rows (`admin-preview`, `admin-local`), so testing never touches real progress. F
 development, `vercel env pull .env.local` and add a local `ADMIN_PASSWORD`; then
 `npm run test:sync` runs a two-device sync test.
 
+## Learning tools
+
+- **Explanations** (`src/data/explanations.ts` for built-in examples): shown after answering.
+  The admin can write or edit them in the app; they're saved in the `explanations` table
+  (per environment) and override the built-ins.
+- **Review schedule** (`src/lib/review.ts`): correct answers return after 1, 3, 7, 14, 30 and
+  60 days; wrong ones right away. "Due for review" on the Study hub.
+- **Mistakes list** (`/mistakes`): every question whose last answer was wrong, with correct
+  answer, explanation, photo tips and memo; print or save as PDF.
+- **Ask AI** (admin only): any OpenAI-compatible API. Set `AI_MODEL` plus `AI_API_KEY`
+  (and `AI_BASE_URL` if not Groq), e.g. Groq, OpenRouter, Google Gemini's OpenAI endpoint, or
+  `AI_BASE_URL=http://localhost:11434/v1` for a local Ollama. "Insert into memo" adds the
+  answer to the question's memo.
+- **Rule notes**: questions tagged `penalty: true` show a note that the official answer is
+  graded and link to current law.
+
 ## Progress files
 
 Progress lives in the browser (`localStorage`). The Study hub can export it to a JSON file and

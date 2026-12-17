@@ -43,3 +43,33 @@ export async function saveProgress(owner: string, data: unknown): Promise<string
     RETURNING updated_at`;
   return new Date(rows[0].updated_at as string).toISOString();
 }
+
+/* ---------- Explanations written by the admin ---------- */
+
+let explanationsReady: Promise<void> | null = null;
+
+function ensureExplanations() {
+  explanationsReady ??= sql()`
+    CREATE TABLE IF NOT EXISTS explanations (
+      scope text NOT NULL,
+      id integer NOT NULL,
+      zh text NOT NULL DEFAULT '',
+      en text NOT NULL DEFAULT '',
+      updated_at timestamptz NOT NULL DEFAULT now(),
+      PRIMARY KEY (scope, id)
+    )`.then(() => undefined);
+  return explanationsReady;
+}
+
+export async function loadExplanations(scope: string) {
+  await ensureExplanations();
+  const rows = await sql()`SELECT id, zh, en FROM explanations WHERE scope = ${scope}`;
+  return rows.map((r) => ({ id: Number(r.id), zh: String(r.zh), en: String(r.en) }));
+}
+
+export async function saveExplanation(scope: string, id: number, zh: string, en: string) {
+  await ensureExplanations();
+  await sql()`
+    INSERT INTO explanations (scope, id, zh, en, updated_at) VALUES (${scope}, ${id}, ${zh}, ${en}, now())
+    ON CONFLICT (scope, id) DO UPDATE SET zh = EXCLUDED.zh, en = EXCLUDED.en, updated_at = now()`;
+}

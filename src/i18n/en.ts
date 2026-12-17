@@ -109,6 +109,11 @@ const en: Messages = {
       `Part ${numeral} · Q${from}–${to} · ${share}% of the exam`,
     draw20: "Draw 20",
     tools: {
+      review: "Due for review",
+      reviewBody: (n) =>
+        n
+          ? `${plural(n, "question")} due now. Correct answers come back after 1, 3, 7, 14 and 30 days.`
+          : "Nothing due yet. Answered questions are scheduled for review as you go.",
       mistakes: "Mistakes",
       mistakesBody: (n) =>
         n
@@ -193,6 +198,7 @@ const en: Messages = {
       topic: "Practice by topic",
       spot: "Scene practice",
       scene: "Scene practice",
+      review: "Due for review",
       random: "Random practice",
       one: "Single question",
     },
@@ -202,6 +208,7 @@ const en: Messages = {
     loading: "Picking questions…",
     emptyTitle: (title) => `${title}: nothing here yet`,
     empty: {
+      review: "Nothing is due for review yet. Answered questions are scheduled as you practise.",
       mistakes:
         "No questions to fix right now. Questions you answer wrong appear here and leave after one correct answer.",
       bookmarks: "Bookmark questions while answering and they'll collect here.",
@@ -335,6 +342,42 @@ const en: Messages = {
     cloudSynced: "Progress synced",
     cloudSyncing: "Syncing progress",
     cloudError: "Progress sync failed",
+  },
+  explain: {
+    title: "Explanation",
+    none: "No explanation yet.",
+    edit: "Edit",
+    write: "Write one",
+    zh: "繁體中文",
+    en: "English",
+    save: "Save",
+    cancel: "Cancel",
+    saveError: "Couldn't save. Try again later.",
+  },
+  ai: {
+    title: "Ask AI",
+    defaultAsk: "Why is this the right answer, and what's wrong with the others?",
+    ask: "Ask",
+    asking: "Thinking…",
+    insert: "Insert into memo",
+    inserted: "Added to memo",
+    memoPrefix: "AI: ",
+    error: (reason) => `AI couldn't answer: ${reason}`,
+    notConfigured: "AI isn't set up (add AI_MODEL and AI_API_KEY or AI_BASE_URL in Vercel).",
+  },
+  rule: {
+    note: "This answer depends on a legal number (a fine, points, a deadline). The exam grades by the official bank's answer; if the law has since changed, the current text applies on the road.",
+    link: "Check current law",
+  },
+  mistakes: {
+    title: "Mistakes list",
+    intro: (n) =>
+      `${plural(n, "question")} whose last answer was wrong, with the correct answer, explanation and your memo, ready to print.`,
+    print: "Print / save as PDF",
+    practise: "Practise these",
+    empty: "No wrong answers right now.",
+    hubBody:
+      "Every wrong answer with its correct answer, explanation and memo, on one printable page.",
   },
   photos: {
     title: "See it on the road",
