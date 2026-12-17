@@ -102,6 +102,17 @@ const zhTW = {
       rules: "交通部法規查詢系統",
       officialExam: "監理服務網完整新制模擬考",
     },
+    transfer: {
+      title: "備份與搬移進度",
+      hint: "把這台裝置的進度存成檔案，再到另一台裝置匯入。（之後會有登入後自動同步。）",
+      export: "匯出進度",
+      import: "匯入進度",
+      confirm: (file: string) => `用「${file}」取代這台裝置上的進度？`,
+      replace: "取代",
+      cancel: "取消",
+      done: "已匯入進度。",
+      error: (reason: string) => `無法匯入：${reason}`,
+    },
     reset: {
       ask: "清除這台裝置上的練習紀錄？",
       confirm: "清除",
@@ -123,6 +134,11 @@ const zhTW = {
     tagline: "騎進每一題的現場",
     exam: "模擬考",
     spots: (n: number) => `${n} 個重點`,
+    related: "相關題目",
+    relatedTitle: (scene: string) => `${scene}的相關題目`,
+    practiseSpot: (name: string, n: number) => `${name} 練 ${n} 題`,
+    explore: "探索",
+    done: "完成",
   },
   practice: {
     titles: {
@@ -150,6 +166,11 @@ const zhTW = {
       other: "這個範圍沒有題目。",
     },
     goTraps: "去易錯專練",
+    back: "返回",
+    itemNav: "上一題與下一題",
+    itemShort: (id: number) => `第 ${id} 題`,
+    prevItem: "上一題",
+    nextItem: "下一題",
   },
   exam: {
     loading: "正在組卷。",
@@ -176,6 +197,7 @@ const zhTW = {
   },
   question: {
     officialNo: (id: number) => `官方題號 ${id}`,
+    practised: (seen: number, right: number) => `已練習 ${seen} 次 · 答對 ${right} 次`,
     flag: "標記稍後再看",
     bookmark: "收藏這題",
     imageAlt: (id: number) => `官方題庫第 ${id} 題插圖`,
@@ -264,7 +286,16 @@ const zhTW = {
       `把 ${n} 題依「在哪裡會遇到」分到 ${scenes} 個道路情境。點一個重點，就練跟它有關的全部題目。`,
     practiceScene: (n: number) => `練這個情境 ${n} 題`,
     practiceSpot: (n: number) => `練 ${n} 題`,
-    alsoNote: "灰色題號：主要屬於別的情境，這裡也適用。",
+    alsoNote: "虛線框：主要屬於別的情境，這裡也適用",
+    legendTitle: "練習次數",
+    legendWrong: "最近一次答錯",
+    chipLabel: (id: number, seen: number, right: number, wrong: boolean) =>
+      seen
+        ? `第 ${id} 題 · 練習 ${seen} 次 · 答對 ${right} 次${wrong ? " · 最近一次答錯" : ""}`
+        : `第 ${id} 題 · 還沒練習`,
+    coverage: (done: number, total: number) => `已練 ${done} / ${total} 題`,
+    coverageAria: (detail: string) => `各練習次數的題數：${detail}`,
+    timesLabel: (label: string) => `練習 ${label} 次`,
     questionLink: (id: number) => `第 ${id} 題`,
   },
   sheet: {

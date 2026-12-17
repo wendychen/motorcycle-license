@@ -137,6 +137,17 @@ const en: Messages = {
       rules: "MOTC laws and regulations",
       officialExam: "Official full mock exam (MVDIS)",
     },
+    transfer: {
+      title: "Back up or move your progress",
+      hint: "Save this device's progress as a file, then import it on another device. (Automatic sync after signing in is coming.)",
+      export: "Export progress",
+      import: "Import progress",
+      confirm: (file) => `Replace this device's progress with "${file}"?`,
+      replace: "Replace",
+      cancel: "Cancel",
+      done: "Progress imported.",
+      error: (reason) => `Couldn't import: ${reason}`,
+    },
     reset: {
       ask: "Clear the practice history on this device?",
       confirm: "Clear",
@@ -158,6 +169,11 @@ const en: Messages = {
     tagline: "Ride into every question",
     exam: "Mock exam",
     spots: (n) => plural(n, "spot"),
+    related: "Related questions",
+    relatedTitle: (scene) => `Related questions: ${scene}`,
+    practiseSpot: (name, n) => `${name} · practise ${n}`,
+    explore: "Explore",
+    done: "Done",
   },
   practice: {
     titles: {
@@ -187,6 +203,11 @@ const en: Messages = {
       other: "There are no questions in this range.",
     },
     goTraps: "Go to tricky questions",
+    back: "Back",
+    itemNav: "Previous and next question",
+    itemShort: (id) => `Q${id}`,
+    prevItem: "Previous",
+    nextItem: "Next",
   },
   exam: {
     loading: "Building your exam…",
@@ -213,6 +234,7 @@ const en: Messages = {
   },
   question: {
     officialNo: (id) => `Official Q${id}`,
+    practised: (seen, right) => `Practised ${plural(seen, "time")} · ${right} correct`,
     flag: "Flag for later",
     bookmark: "Bookmark this question",
     imageAlt: (id) => `Illustration for official question ${id}`,
@@ -312,7 +334,16 @@ const en: Messages = {
       `All ${n} questions grouped by where you'd meet them, across ${scenes} road scenes. Pick a spot to practise every question about it.`,
     practiceScene: (n) => `Practise this scene · ${plural(n, "question")}`,
     practiceSpot: (n) => `Practise ${n}`,
-    alsoNote: "Grey numbers mainly belong to another scene but apply here too.",
+    alsoNote: "Dashed: mainly belongs to another scene, applies here too",
+    legendTitle: "Times practised",
+    legendWrong: "Last answer wrong",
+    chipLabel: (id, seen, right, wrong) =>
+      seen
+        ? `Q${id} · practised ${plural(seen, "time")} · ${right} correct${wrong ? " · last answer wrong" : ""}`
+        : `Q${id} · not practised yet`,
+    coverage: (done, total) => `${done} of ${total} practised`,
+    coverageAria: (detail) => `Questions by times practised: ${detail}`,
+    timesLabel: (label) => `Practised ${label}×`,
     questionLink: (id) => `Question ${id}`,
   },
   sheet: {

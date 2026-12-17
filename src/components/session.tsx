@@ -30,12 +30,18 @@ export function Session({
   title,
   subtitle,
   onRetake,
+  onNext,
+  onPrev,
 }: {
   questions: Question[];
   mode: SessionMode;
   title: string;
   subtitle: string;
   onRetake?: () => void;
+  /** Single-question practice: after answering, go straight to the next item instead of results. */
+  onNext?: () => void;
+  /** Single-question practice: the Previous button goes to the previous item. */
+  onPrev?: () => void;
 }) {
   const t = useT();
   const exam = mode === "exam";
@@ -142,7 +148,7 @@ export function Session({
   // Wide screens: question on the left, timer/progress and the exam question grid in a sticky
   // sidebar. Phones and tablets stack the sidebar above the question.
   return (
-    <div className="mx-auto grid max-w-5xl gap-4 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start lg:gap-8">
+    <div className="mx-auto grid w-full max-w-5xl gap-4 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start lg:gap-8">
       <aside className="flex flex-col gap-4 lg:sticky lg:top-20 lg:order-2">
         <div className="flex items-end justify-between gap-3">
           <div>
@@ -160,14 +166,14 @@ export function Session({
             >
               {pad(Math.floor(left / 60))}:{pad(left % 60)}
             </p>
-          ) : (
+          ) : questions.length > 1 ? (
             <p className="text-sm tabular-nums text-muted">
               {state.index + 1} / {questions.length}
             </p>
-          )}
+          ) : null}
         </div>
 
-        {!exam && (
+        {!exam && questions.length > 1 && (
           <div
             className="h-1.5 overflow-hidden rounded-full bg-paper"
             role="progressbar"
@@ -240,8 +246,10 @@ export function Session({
         <div className="flex items-center justify-between gap-2">
           <button
             type="button"
-            onClick={() => dispatch({ type: "step", delta: -1 })}
-            disabled={state.index === 0}
+            onClick={() =>
+              state.index === 0 && onPrev ? onPrev() : dispatch({ type: "step", delta: -1 })
+            }
+            disabled={state.index === 0 && !onPrev}
             className="inline-flex min-h-11 items-center gap-1 rounded-lg px-3 text-sm text-muted disabled:opacity-40"
           >
             <ChevronLeft className="size-4" aria-hidden="true" />
@@ -259,15 +267,17 @@ export function Session({
             <button
               type="button"
               onClick={() =>
-                last
-                  ? dispatch({ type: "finish", now: Date.now() })
-                  : dispatch({ type: "step", delta: 1 })
+                last && onNext
+                  ? onNext()
+                  : last
+                    ? dispatch({ type: "finish", now: Date.now() })
+                    : dispatch({ type: "step", delta: 1 })
               }
               disabled={!revealed}
               className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-primary px-4 text-sm font-medium text-surface disabled:opacity-40"
             >
-              {last ? t.session.finish : t.session.next}
-              {!last && <ChevronRight className="size-4" aria-hidden="true" />}
+              {last && !onNext ? t.session.finish : t.session.next}
+              {(!last || onNext) && <ChevronRight className="size-4" aria-hidden="true" />}
             </button>
           )}
         </div>

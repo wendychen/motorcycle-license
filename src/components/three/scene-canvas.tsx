@@ -26,6 +26,7 @@ import { ToneMappingMode } from "postprocessing";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
+import { HotspotLabels, type SceneLabel } from "@/components/three/hotspot-labels";
 import { SCENE_VIEWS, type SceneView } from "@/components/three/registry";
 import type { SceneId } from "@/lib/scenes";
 
@@ -194,7 +195,16 @@ export default function SceneCanvas({
   still = false,
   reducedMotion = false,
   initialQuality = "high",
+  labels,
+  onPlace,
+  onQuestion,
+  labelText,
 }: {
+  /** Related-question labels to pin in the scene (overlay on). */
+  labels?: SceneLabel[];
+  onPlace?: (place: string) => void;
+  onQuestion?: (id: number, place: string) => void;
+  labelText?: { practise: (name: string, n: number) => string; question: (id: number) => string };
   scene: SceneId;
   /** Drag to look around. */
   interactive: boolean;
@@ -245,6 +255,15 @@ export default function SceneCanvas({
       <Lights lighting={view.lighting} shadowSize={high ? 2048 : 1024} />
       <Reflections night={night} dusk={view.lighting === "dusk"} />
       <Component />
+      {labels && labelText && (
+        <HotspotLabels
+          labels={labels}
+          onPlace={(p) => onPlace?.(p)}
+          onQuestion={(id, place) => onQuestion?.(id, place)}
+          practiseLabel={labelText.practise}
+          questionLabel={labelText.question}
+        />
+      )}
       {!still && (
         <OrbitControls
           makeDefault

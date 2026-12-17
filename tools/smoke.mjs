@@ -191,6 +191,114 @@ console.log("\ninteractions");
   await page.close();
 }
 
+// Overlay: related-question labels appear and open that spot's practice set.
+{
+  const { page, errors } = await newPage(VIEWPORTS.desktop, { locale: "en" });
+  await page.goto(base + "/", { waitUntil: "networkidle" });
+  await page.locator("main canvas").first().waitFor({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Related questions" }).click();
+  const label = page.getByRole("button", { name: /^Crosswalk|^Lanes & markings/ }).first();
+  await label.waitFor({ timeout: 15_000 });
+  // Labels follow the camera; let the opening fly-in settle before clicking one.
+  await page.waitForTimeout(6000);
+  await page
+    .getByRole("button", { name: /^Lanes & markings · practise \d+$/ })
+    .first()
+    .click({ force: true });
+  await page.waitForURL(/mode=spot/);
+  check(
+    page.url().includes("place=city-street%2Flanes") && !errors.length,
+    "overlay labels open that spot's practice set",
+    `url=${page.url()} ${errors.join(" | ")}`,
+  );
+  await page.close();
+}
+
+// Explore: interface hides, Done brings it back.
+{
+  const { page } = await newPage(VIEWPORTS.mobile, { locale: "en" });
+  await page.goto(base + "/", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Explore" }).click();
+  const hidden = !(await page.getByRole("button", { name: "Menu" }).isVisible());
+  await page.getByRole("button", { name: "Done" }).click();
+  const back = await page.getByRole("button", { name: "Menu" }).isVisible();
+  check(
+    hidden && back,
+    "explore mode hides the interface and Done restores it",
+    `hidden=${hidden} back=${back}`,
+  );
+  await page.close();
+}
+
+// Export then import restores progress.
+{
+  const { page, errors } = await newPage(VIEWPORTS.desktop, { locale: "en" });
+  await page.goto(base + "/hub", { waitUntil: "networkidle" });
+  await page.evaluate((key) => {
+    const state = {
+      stats: { 9: { seen: 1, right: 0, wrong: 1, streak: 0 } },
+      bookmarks: { 9: true },
+      memos: { 9: "memo" },
+      exams: [],
+      daily: {},
+      plan: { classStart: "", classEnd: "", writtenExam: "", skillExam: "", perDay: 30 },
+    };
+    localStorage.setItem(key, JSON.stringify({ state, version: 2 }));
+  }, STORE_KEY);
+  await page.reload({ waitUntil: "networkidle" });
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Export progress" }).click(),
+  ]);
+  const path = await download.path();
+  await page.evaluate((key) => localStorage.removeItem(key), STORE_KEY);
+  await page.reload({ waitUntil: "networkidle" });
+  await page.locator('input[type="file"]').setInputFiles(path);
+  await page.getByRole("button", { name: "Replace" }).click();
+  const memo = await page.evaluate(
+    (key) => JSON.parse(localStorage.getItem(key) ?? "{}")?.state?.memos?.[9],
+    STORE_KEY,
+  );
+  check(
+    memo === "memo" && !errors.length,
+    "progress export and import round-trip",
+    `memo=${memo} ${errors.join(" | ")}`,
+  );
+  await page.close();
+}
+
+// Single question picked from a scene spot: next walks that spot's list, Back returns to the map.
+{
+  const { page, errors } = await newPage(VIEWPORTS.desktop, { locale: "en" });
+  await page.goto(base + "/scenes", { waitUntil: "networkidle" });
+  await page
+    .locator("#railway")
+    .getByRole("link", { name: /^Q\d+ · not practised yet$/ })
+    .first()
+    .click();
+  await page.waitForURL(/mode=one/);
+  const first = Number(new URL(page.url()).searchParams.get("id"));
+  const position = await page.getByText(/^1 \/ \d+$/).innerText();
+  await page.keyboard.press("1");
+  await page.getByRole("button", { name: /^Next$/ }).click();
+  await page.waitForFunction(
+    (id) => new URL(location.href).searchParams.get("id") !== String(id),
+    first,
+  );
+  const second = Number(new URL(page.url()).searchParams.get("id"));
+  await page.getByRole("button", { name: "Back" }).click();
+  await page.waitForURL(/\/scenes/);
+  const label = await page
+    .getByRole("link", { name: new RegExp(`^Q${first} · practised 1 time`) })
+    .count();
+  check(
+    position.startsWith("1 /") && second !== first && label > 0 && !errors.length,
+    "single question: next walks the spot, Back returns, map shows practice count",
+    `first=${first} second=${second} position=${position} label=${label} ${errors.join(" | ")}`,
+  );
+  await page.close();
+}
+
 // Scene map: a hotspot's practice link starts a session with exactly its questions.
 {
   const { page, errors } = await newPage(VIEWPORTS.desktop, { locale: "en" });

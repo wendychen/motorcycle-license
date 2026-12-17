@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { DEFAULT_PLAN, localToday, type StudyPlan } from "@/lib/plan";
+import type { ProgressData } from "@/lib/progress-file";
 import type { ExamRec, Stat } from "@/lib/types";
 
 type State = {
@@ -13,6 +14,8 @@ type State = {
   daily: Record<string, number>;
   plan: StudyPlan;
   setPlan: (patch: Partial<StudyPlan>) => void;
+  /** Replace everything with imported progress (see progress-file.ts). */
+  replaceAll: (data: ProgressData) => void;
   record: (id: number, ok: boolean) => void;
   toggleBookmark: (id: number) => void;
   setMemo: (id: number, memo: string) => void;
@@ -45,6 +48,7 @@ export const useProgress = create<State>()(
       daily: {},
       plan: DEFAULT_PLAN,
       setPlan: (patch) => set((s) => ({ plan: { ...s.plan, ...patch } })),
+      replaceAll: (data) => set({ ...data }),
       record: (id, ok) =>
         set((s) => {
           const day = localToday();

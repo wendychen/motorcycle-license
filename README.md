@@ -67,6 +67,15 @@ After changing a scene, re-render the stills and share image:
 npm run render-scenes -- http://localhost:3000          # all scenes, or add scene ids
 ```
 
+Hotspot label positions live in `src/components/three/anchors.ts` (plain data, so the landing
+page can use them without loading three.js); tests check every anchor names a real hotspot.
+
+## Progress files
+
+Progress lives in the browser (`localStorage`). The Study hub can export it to a JSON file and
+import it on another device (`src/lib/progress-file.ts` validates every field and rejects
+malformed files). Account-based sync is planned.
+
 ## Reference photos
 
 `src/data/question-photos.ts` maps question numbers to photos in `public/photos/`. Only
