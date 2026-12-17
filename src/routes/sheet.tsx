@@ -22,7 +22,7 @@ function SheetPage() {
     : cards;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-4">
       <header>
         <h1 className="text-2xl font-semibold">{t.sheet.title}</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted">{t.sheet.intro(cards.length)}</p>

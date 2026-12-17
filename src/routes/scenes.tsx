@@ -16,12 +16,12 @@ function ScenesPage() {
     <div className="flex flex-col gap-4">
       <header>
         <h1 className="text-2xl font-semibold">{t.scenes.title}</h1>
-        <p className="mt-2 text-sm leading-relaxed text-muted">
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
           {t.scenes.intro(TEXT_BANK_TOTAL, SCENES.length)}
         </p>
         <p className="mt-1 text-xs text-faint">{t.scenes.alsoNote}</p>
       </header>
-      <ol className="grid gap-3">
+      <ol className="grid items-start gap-3 lg:grid-cols-2">
         {SCENES.map((scene) => {
           const sceneIds = idsForScene(scene.id);
           return (

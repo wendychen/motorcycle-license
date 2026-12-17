@@ -27,7 +27,7 @@ export function SessionResult({
   const [seed] = useState(() => Date.now());
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-4">
       <section className="rounded-xl bg-ink px-5 py-6 text-surface">
         <p className="text-xs tracking-wide text-surface/70">
           {exam ? t.result.examEyebrow : t.result.practiceEyebrow}

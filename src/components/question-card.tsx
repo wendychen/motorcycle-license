@@ -2,7 +2,6 @@ import { Bookmark, Flag } from "lucide-react";
 import { useLocale, useT } from "@/i18n";
 import { bankPdfUrl, questionText } from "@/lib/bank";
 import { cn } from "@/lib/cn";
-import { explain } from "@/lib/explain";
 import { useProgress } from "@/lib/progress";
 import type { Choice, Question } from "@/lib/types";
 
@@ -93,14 +92,10 @@ export function QuestionCard({
         })}
       </div>
 
-      {revealed && (
-        <div className="mt-4 rounded-lg bg-paper px-4 py-3" aria-live="polite">
-          <p className="text-xs font-semibold text-primary">
-            {pick === q.answer ? t.question.correct : t.question.wrong}
-            {explain(q).hard ? ` · ${t.question.hardTag}` : ""}
-          </p>
-        </div>
-      )}
+      {/* Right/wrong is shown by the option colours; this announces it to screen readers. */}
+      <p className="sr-only" aria-live="polite">
+        {revealed ? (pick === q.answer ? t.question.correct : t.question.incorrect) : ""}
+      </p>
 
       <MemoBox id={q.id} />
     </article>

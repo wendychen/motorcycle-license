@@ -11,8 +11,12 @@ import { mkdirSync } from "node:fs";
 import { chromium } from "playwright";
 
 const base = (process.argv[2] ?? "http://localhost:3000").replace(/\/$/, "");
-const ROUTES = ["/", "/scenes", "/practice", "/exam", "/sheet", "/hazard"];
-const VIEWPORTS = { desktop: { width: 1280, height: 800 }, mobile: { width: 390, height: 844 } };
+const ROUTES = ["/", "/hub", "/scenes", "/practice", "/exam", "/sheet", "/hazard"];
+const VIEWPORTS = {
+  desktop: { width: 1440, height: 900 },
+  tablet: { width: 820, height: 1180 },
+  mobile: { width: 390, height: 844 },
+};
 const STORE_KEY = "motorcycle-license-1151-v1";
 mkdirSync("screenshots", { recursive: true });
 
@@ -24,7 +28,10 @@ const fail = (msg) => {
 const pass = (msg) => console.log(`  ✓ ${msg}`);
 const check = (ok, okMsg, failMsg) => (ok ? pass(okMsg) : fail(failMsg));
 
-const browser = await chromium.launch();
+// Software WebGL so the 3D hero renders (and is checked) on machines without a GPU.
+const browser = await chromium.launch({
+  args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+});
 
 const host = new URL(base).hostname;
 
@@ -164,6 +171,26 @@ console.log("\ninteractions");
   await page.close();
 }
 
+// 3D hero: renders a canvas, and a thumbnail switches the scene.
+{
+  const { page, errors } = await newPage(VIEWPORTS.desktop, { locale: "en" });
+  await page.goto(base + "/", { waitUntil: "networkidle" });
+  await page.locator("main canvas").first().waitFor({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Railway crossing" }).click();
+  const pressed = await page
+    .getByRole("button", { name: "Railway crossing" })
+    .getAttribute("aria-pressed");
+  const link = await page.getByRole("link", { name: /^Practise this scene/ }).getAttribute("href");
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: "screenshots/hero-railway.png" });
+  check(
+    pressed === "true" && link?.includes("place=railway") && !errors.length,
+    "3D hero renders and thumbnails switch scenes",
+    `pressed=${pressed} link=${link} ${errors.join(" | ")}`,
+  );
+  await page.close();
+}
+
 // Scene map: a hotspot's practice link starts a session with exactly its questions.
 {
   const { page, errors } = await newPage(VIEWPORTS.desktop, { locale: "en" });
@@ -180,6 +207,33 @@ console.log("\ninteractions");
     counter === `1 / ${expected}` && !errors.length,
     "hotspot practice includes all of its questions",
     `expected ${expected}, got "${counter}" ${errors.join(" ")}`,
+  );
+  await page.close();
+}
+
+// Reference photos: caption before answering, tip after; hidden in the mock exam.
+{
+  const { page, errors } = await newPage(VIEWPORTS.desktop, { locale: "en" });
+  await page.goto(base + "/practice?mode=one&id=715&n=1", { waitUntil: "networkidle" });
+  // The panel exists twice (sidebar on desktop, below the question on phones); count what's visible.
+  const photos = await page
+    .getByRole("region", { name: "See it on the road" })
+    .locator("img")
+    .filter({ visible: true })
+    .count();
+  const tipBefore = await page
+    .getByText(/^To overtake:/)
+    .filter({ visible: true })
+    .count();
+  await page.keyboard.press("1");
+  const tipAfter = await page
+    .getByText(/^To overtake:/)
+    .filter({ visible: true })
+    .count();
+  check(
+    photos === 2 && tipBefore === 0 && tipAfter === 1 && !errors.length,
+    "question photos show, with tips only after answering",
+    `photos=${photos} tipBefore=${tipBefore} tipAfter=${tipAfter} ${errors.join(" | ")}`,
   );
   await page.close();
 }

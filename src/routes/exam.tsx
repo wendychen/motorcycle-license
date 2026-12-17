@@ -27,7 +27,7 @@ function ExamPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-muted">{t.exam.intro}</p>
+      <p className="mx-auto w-full max-w-5xl text-sm text-muted">{t.exam.intro}</p>
       <Session
         key={list.map((q) => q.id).join("-")}
         questions={list}
@@ -40,7 +40,7 @@ function ExamPage() {
         href={OFFICIAL_EXAM_URL}
         target="_blank"
         rel="noreferrer"
-        className="inline-flex min-h-11 items-center text-sm text-primary underline"
+        className="mx-auto inline-flex min-h-11 w-full max-w-5xl items-center text-sm text-primary underline"
       >
         {t.exam.officialLink}
       </a>

@@ -55,6 +55,24 @@ its main hotspot, up to two others it also fits, a short note of what it tests, 
 and should be re-checked when laws change. `/scenes` lists them all and links each point to a
 practice set. Tests fail if a question is untagged or a point is empty.
 
+## 3D scenes
+
+The landing page is a full-screen three.js scene (React Three Fiber), built entirely in code:
+`src/components/three/` holds the shared kit (roads, signs, buildings, vehicles), the scooter,
+the 10 scenes and `registry.ts` (camera, lighting, hotspot anchors per scene). It loads lazily
+after the page; a still image from `public/scenes/` shows meanwhile and when WebGL is missing.
+After changing a scene, re-render the stills and share image:
+
+```sh
+npm run render-scenes -- http://localhost:3000          # all scenes, or add scene ids
+```
+
+## Reference photos
+
+`src/data/question-photos.ts` maps question numbers to photos in `public/photos/`. Only
+public-domain or CC0 images (Wikimedia Commons, Taiwanese where possible), each with author and
+source. Captions must not reveal the answer; tips are shown after answering.
+
 ## Languages
 
 繁體中文 and English, switched from the menu at the top right. The choice is stored in a `lang`
