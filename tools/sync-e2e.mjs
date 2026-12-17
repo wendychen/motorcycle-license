@@ -80,6 +80,26 @@ ok(
   `q1=${!!s1[q1]} q2=${!!s1[q2]}`,
 );
 
+// Admin writes an explanation; it is saved to the database and shown after a reload.
+const note = `Test explanation ${Date.now()}`;
+await d1.p.goto(`${base}/practice?mode=one&id=1&n=1`, { waitUntil: "networkidle" });
+await d1.p.keyboard.press("2");
+await d1.p.getByRole("button", { name: /^(Write one|Edit)$/ }).click();
+await d1.p.getByLabel("English", { exact: true }).fill(note);
+await d1.p.getByRole("button", { name: "Save" }).click();
+await d1.p.getByText(note).waitFor({ timeout: 10000 });
+await d1.p.reload({ waitUntil: "networkidle" });
+await d1.p.keyboard.press("2");
+const persisted = await d1.p
+  .getByText(note)
+  .waitFor({ timeout: 10000 })
+  .then(
+    () => true,
+    () => false,
+  );
+ok("admin's explanation is saved and shown after reload", persisted);
+await d1.p.goto(base + "/admin", { waitUntil: "networkidle" });
+
 await d1.p.getByRole("button", { name: "Sign out" }).click();
 await d1.p.getByRole("button", { name: "Sign in" }).waitFor();
 ok("sign out returns to the sign-in form", true);

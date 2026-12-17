@@ -27,6 +27,7 @@ type AccountState = {
   admin: boolean;
   configured: boolean;
   syncAvailable: boolean;
+  aiAvailable: boolean;
   status: SyncStatus;
   lastSynced: number | null;
 };
@@ -36,6 +37,7 @@ export const useAccount = create<AccountState>(() => ({
   admin: false,
   configured: false,
   syncAvailable: false,
+  aiAvailable: false,
   status: "off",
   lastSynced: null,
 }));

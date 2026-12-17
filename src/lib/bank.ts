@@ -4,6 +4,7 @@ import { questionImages } from "@/data/question-images";
 import type { Locale } from "@/i18n/locale";
 import { competingNumbers, isHard } from "@/lib/explain";
 import { needsReview } from "@/lib/progress";
+import { dueIds } from "@/lib/review";
 import type { ArchId, PracticeMode, PracticeSearch, Question, Stat, TopicId } from "@/lib/types";
 
 /** Official sub-topic headings (as they appear in the Chinese PDF) → stable ids for URLs. */
@@ -197,6 +198,12 @@ export function selectQuestions(args: {
         bank.filter((q) => wanted.has(q.id)),
         rand,
       );
+    }
+    case "review": {
+      // Spaced review: due questions, most overdue first.
+      const due = dueIds(stats);
+      const byId = new Map(bank.map((q) => [q.id, q]));
+      return due.flatMap((id) => byId.get(id) ?? []).slice(0, n);
     }
     case "random":
       return mix(bank);

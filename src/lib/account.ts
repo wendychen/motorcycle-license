@@ -4,6 +4,7 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestIP } from "@tanstack/react-start/server";
+import { buildMessages, type AiQuestion } from "@/lib/ai-prompt";
 import { parseProgressData, type ProgressData } from "@/lib/progress-file";
 import {
   authConfigured,
@@ -15,7 +16,13 @@ import {
   startSession,
   tooManyAttempts,
 } from "@/server/auth";
-import { dbConfigured, loadProgress, saveProgress } from "@/server/db";
+import {
+  dbConfigured,
+  loadExplanations,
+  loadProgress,
+  saveExplanation as saveExplanationRow,
+  saveProgress,
+} from "@/server/db";
 
 /**
  * Whose row to sync. Production uses "admin"; preview deployments and local development get
@@ -26,10 +33,16 @@ function owner() {
   return env === "production" ? "admin" : `admin-${env ?? "local"}`;
 }
 
+/** AI works with any OpenAI-compatible endpoint (Groq, OpenRouter, Gemini, a local Ollama…). */
+function aiConfigured() {
+  return !!process.env.AI_MODEL && (!!process.env.AI_API_KEY || !!process.env.AI_BASE_URL);
+}
+
 export const getSession = createServerFn({ method: "GET" }).handler(async () => ({
   admin: await isAdmin(),
   configured: authConfigured(),
   syncAvailable: dbConfigured(),
+  aiAvailable: aiConfigured(),
 }));
 
 export const signIn = createServerFn({ method: "POST" })
@@ -75,3 +88,80 @@ export const pushProgress = createServerFn({ method: "POST" })
     if (!(await isAdmin())) throw new Error("Not signed in");
     return { updatedAt: await saveProgress(owner(), data satisfies ProgressData) };
   });
+
+/** Explanations are shared content: production reads/writes its own rows, testing others. */
+function contentScope() {
+  return process.env.VERCEL_ENV ?? "local";
+}
+
+export const getExplanations = createServerFn({ method: "GET" }).handler(async () => {
+  if (!dbConfigured()) return [];
+  try {
+    return await loadExplanations(contentScope());
+  } catch {
+    return [];
+  }
+});
+
+export const saveExplanation = createServerFn({ method: "POST" })
+  .validator((input: unknown) => {
+    const d = (input ?? {}) as Record<string, unknown>;
+    const id = Number(d.id);
+    if (!Number.isInteger(id) || id < 1 || id > 2000) throw new Error("bad question id");
+    return { id, zh: String(d.zh ?? "").slice(0, 4000), en: String(d.en ?? "").slice(0, 4000) };
+  })
+  .handler(async ({ data }) => {
+    if (!(await isAdmin())) throw new Error("Not signed in");
+    await saveExplanationRow(contentScope(), data.id, data.zh, data.en);
+    return { ok: true };
+  });
+
+export const askAi = createServerFn({ method: "POST" })
+  .validator((input: unknown) => {
+    const d = (input ?? {}) as { question?: AiQuestion; ask?: unknown; locale?: unknown };
+    const q = d.question;
+    if (!q || !Array.isArray(q.options) || q.options.length !== 3) throw new Error("bad question");
+    return {
+      question: {
+        id: Number(q.id),
+        stem: String(q.stem ?? "").slice(0, 1000),
+        options: q.options.map((o) => String(o).slice(0, 300)) as [string, string, string],
+        answer: ([1, 2, 3].includes(Number(q.answer)) ? Number(q.answer) : 1) as 1 | 2 | 3,
+        explanation: q.explanation ? String(q.explanation).slice(0, 2000) : undefined,
+      },
+      ask: String(d.ask ?? "").slice(0, 1000),
+      locale: d.locale === "en" ? ("en" as const) : ("zh-TW" as const),
+    };
+  })
+  .handler(
+    async ({ data }): Promise<{ ok: true; text: string } | { ok: false; reason: string }> => {
+      // Admin only: the API key belongs to the site owner.
+      if (!(await isAdmin())) return { ok: false, reason: "not signed in" };
+      if (!aiConfigured()) return { ok: false, reason: "AI is not configured" };
+      const base = (process.env.AI_BASE_URL || "https://api.groq.com/openai/v1").replace(/\/$/, "");
+      try {
+        const res = await fetch(`${base}/chat/completions`, {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            ...(process.env.AI_API_KEY
+              ? { authorization: `Bearer ${process.env.AI_API_KEY}` }
+              : {}),
+          },
+          body: JSON.stringify({
+            model: process.env.AI_MODEL,
+            messages: buildMessages(data.question, data.ask, data.locale),
+            temperature: 0.3,
+            max_tokens: 600,
+          }),
+          signal: AbortSignal.timeout(30_000),
+        });
+        if (!res.ok) return { ok: false, reason: `AI service error ${res.status}` };
+        const json = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+        const text = json.choices?.[0]?.message?.content?.trim();
+        return text ? { ok: true, text } : { ok: false, reason: "empty answer" };
+      } catch (e) {
+        return { ok: false, reason: e instanceof Error ? e.message : "request failed" };
+      }
+    },
+  );

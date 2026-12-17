@@ -11,7 +11,17 @@ import { mkdirSync } from "node:fs";
 import { chromium } from "playwright";
 
 const base = (process.argv[2] ?? "http://localhost:3000").replace(/\/$/, "");
-const ROUTES = ["/", "/hub", "/admin", "/scenes", "/practice", "/exam", "/sheet", "/hazard"];
+const ROUTES = [
+  "/",
+  "/hub",
+  "/mistakes",
+  "/admin",
+  "/scenes",
+  "/practice",
+  "/exam",
+  "/sheet",
+  "/hazard",
+];
 const VIEWPORTS = {
   desktop: { width: 1440, height: 900 },
   tablet: { width: 820, height: 1180 },
@@ -350,6 +360,58 @@ console.log("\ninteractions");
     position.startsWith("1 /") && second !== first && label > 0 && !errors.length,
     "single question: next walks the spot, Back returns, map shows practice count",
     `first=${first} second=${second} position=${position} label=${label} ${errors.join(" | ")}`,
+  );
+  await page.close();
+}
+
+// Phase 7/8: explanation and rule note after answering; review set; printable mistakes.
+{
+  const { page, errors } = await newPage(VIEWPORTS.desktop, { locale: "en" });
+  await page.goto(base + "/practice?mode=one&id=572&n=1", { waitUntil: "networkidle" });
+  await page.keyboard.press("2");
+  const explained = await page.getByRole("heading", { name: "Explanation" }).first().isVisible();
+  await page.goto(base + "/practice?mode=one&id=17&n=1", { waitUntil: "networkidle" });
+  await page.keyboard.press("1");
+  const ruleNote = await page
+    .getByText(/depends on a legal number/)
+    .first()
+    .isVisible();
+  await page.evaluate((key) => {
+    const old = Date.now() - 10 * 86_400_000;
+    const stats = {
+      77: { seen: 1, right: 1, wrong: 0, streak: 1, last: old },
+      88: { seen: 2, right: 0, wrong: 2, streak: 0, last: old },
+    };
+    const plan = { classStart: "", classEnd: "", writtenExam: "", skillExam: "", perDay: 30 };
+    localStorage.setItem(
+      key,
+      JSON.stringify({
+        state: {
+          stats,
+          bookmarks: {},
+          memos: { 88: "check the 30 m rule" },
+          exams: [],
+          daily: {},
+          plan,
+        },
+        version: 2,
+      }),
+    );
+  }, STORE_KEY);
+  await page.goto(base + "/practice?mode=review&n=30", { waitUntil: "networkidle" });
+  const review = await page
+    .getByText(/Official Q(77|88)\b/)
+    .first()
+    .isVisible();
+  await page.goto(base + "/mistakes", { waitUntil: "networkidle" });
+  const mistakes =
+    (await page.getByText(/^Q88/).first().isVisible()) &&
+    (await page.getByText("check the 30 m rule").isVisible()) &&
+    (await page.getByRole("button", { name: /Print/ }).isVisible());
+  check(
+    explained && ruleNote && review && mistakes && !errors.length,
+    "explanations, rule notes, review set and printable mistakes work",
+    `explained=${explained} rule=${ruleNote} review=${review} mistakes=${mistakes} ${errors.join(" | ")}`,
   );
   await page.close();
 }

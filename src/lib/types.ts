@@ -31,6 +31,8 @@ export type Stat = {
   wrong: number;
   /** Consecutive correct answers, reset to 0 by a wrong answer. */
   streak: number;
+  /** When it was last answered (ms since epoch); drives the review schedule. */
+  last?: number;
 };
 
 export type ExamRec = {
@@ -51,6 +53,7 @@ export type PracticeMode =
   | "topic"
   | "spot"
   | "scene"
+  | "review"
   | "random"
   | "one";
 

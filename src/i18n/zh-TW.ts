@@ -77,6 +77,11 @@ const zhTW = {
       `架構${numeral} · ${from}–${to} · 正式配比 ${share}%`,
     draw20: "抽 20 題",
     tools: {
+      review: "今日複習",
+      reviewBody: (n: number) =>
+        n
+          ? `${n} 題到了該複習的時候。答對的題會隔 1、3、7、14、30 天再出現。`
+          : "目前沒有到期的題。答過的題會依記憶曲線排進來。",
       mistakes: "錯題本",
       mistakesBody: (n: number) =>
         n ? `${n} 題還沒訂正。答對一次就移出。` : "答錯的題會堆在這裡。",
@@ -158,6 +163,7 @@ const zhTW = {
       topic: "主題練習",
       spot: "情境練習",
       scene: "情境練習",
+      review: "今日複習",
       random: "隨機練習",
       one: "單題",
     } satisfies Record<PracticeMode, string>,
@@ -167,6 +173,7 @@ const zhTW = {
     loading: "正在抽題。",
     emptyTitle: (title: string) => `${title}是空的`,
     empty: {
+      review: "目前沒有到期要複習的題。答過的題會依記憶曲線排進來。",
       mistakes: "目前沒有待訂正的題。答錯的題會出現在這裡，答對一次就移出。",
       bookmarks: "作答時按書籤，收藏的題會集中在這裡。",
       unseen: "這台裝置上的題都做過了。可以回頭刷易錯，或開始文字題練習。",
@@ -286,6 +293,40 @@ const zhTW = {
     cloudSynced: "進度已同步",
     cloudSyncing: "進度同步中",
     cloudError: "進度同步失敗",
+  },
+  explain: {
+    title: "解說",
+    none: "這題還沒有解說。",
+    edit: "編輯",
+    write: "寫解說",
+    zh: "繁體中文",
+    en: "English",
+    save: "儲存",
+    cancel: "取消",
+    saveError: "儲存失敗，請稍後再試。",
+  },
+  ai: {
+    title: "問 AI",
+    defaultAsk: "為什麼正確答案是這個？其他選項錯在哪裡？",
+    ask: "送出",
+    asking: "思考中…",
+    insert: "插入備忘",
+    inserted: "已插入備忘",
+    memoPrefix: "AI：",
+    error: (reason: string) => `AI 暫時無法回答：${reason}`,
+    notConfigured: "AI 尚未設定（在 Vercel 加上 AI_MODEL 與 AI_API_KEY 或 AI_BASE_URL）。",
+  },
+  rule: {
+    note: "這題的答案和罰鍰、記點、期限等法定數字有關。考試以官方題庫答案為準；法規如有修正，請以最新條文為準。",
+    link: "查閱現行法規",
+  },
+  mistakes: {
+    title: "錯題清單",
+    intro: (n: number) => `目前 ${n} 題最近一次答錯，附正解、解說與你的備忘，可以列印。`,
+    print: "列印 / 存成 PDF",
+    practise: "練這些錯題",
+    empty: "目前沒有答錯的題。",
+    hubBody: "所有答錯的題、正解、解說與備忘，一頁列印。",
   },
   photos: {
     title: "實際長什麼樣",

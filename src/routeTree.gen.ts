@@ -14,6 +14,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ExamRouteImport } from './routes/exam'
 import { Route as HazardRouteImport } from './routes/hazard'
 import { Route as HubRouteImport } from './routes/hub'
+import { Route as MistakesRouteImport } from './routes/mistakes'
 import { Route as PracticeRouteImport } from './routes/practice'
 import { Route as SceneShotRouteImport } from './routes/scene-shot'
 import { Route as ScenesRouteImport } from './routes/scenes'
@@ -44,6 +45,11 @@ const HubRoute = HubRouteImport.update({
   path: '/hub',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MistakesRoute = MistakesRouteImport.update({
+  id: '/mistakes',
+  path: '/mistakes',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PracticeRoute = PracticeRouteImport.update({
   id: '/practice',
   path: '/practice',
@@ -71,6 +77,7 @@ export interface FileRoutesByFullPath {
   '/exam': typeof ExamRoute
   '/hazard': typeof HazardRoute
   '/hub': typeof HubRoute
+  '/mistakes': typeof MistakesRoute
   '/practice': typeof PracticeRoute
   '/scene-shot': typeof SceneShotRoute
   '/scenes': typeof ScenesRoute
@@ -82,6 +89,7 @@ export interface FileRoutesByTo {
   '/exam': typeof ExamRoute
   '/hazard': typeof HazardRoute
   '/hub': typeof HubRoute
+  '/mistakes': typeof MistakesRoute
   '/practice': typeof PracticeRoute
   '/scene-shot': typeof SceneShotRoute
   '/scenes': typeof ScenesRoute
@@ -94,6 +102,7 @@ export interface FileRoutesById {
   '/exam': typeof ExamRoute
   '/hazard': typeof HazardRoute
   '/hub': typeof HubRoute
+  '/mistakes': typeof MistakesRoute
   '/practice': typeof PracticeRoute
   '/scene-shot': typeof SceneShotRoute
   '/scenes': typeof ScenesRoute
@@ -107,6 +116,7 @@ export interface FileRouteTypes {
     | '/exam'
     | '/hazard'
     | '/hub'
+    | '/mistakes'
     | '/practice'
     | '/scene-shot'
     | '/scenes'
@@ -118,6 +128,7 @@ export interface FileRouteTypes {
     | '/exam'
     | '/hazard'
     | '/hub'
+    | '/mistakes'
     | '/practice'
     | '/scene-shot'
     | '/scenes'
@@ -129,6 +140,7 @@ export interface FileRouteTypes {
     | '/exam'
     | '/hazard'
     | '/hub'
+    | '/mistakes'
     | '/practice'
     | '/scene-shot'
     | '/scenes'
@@ -141,6 +153,7 @@ export interface RootRouteChildren {
   ExamRoute: typeof ExamRoute
   HazardRoute: typeof HazardRoute
   HubRoute: typeof HubRoute
+  MistakesRoute: typeof MistakesRoute
   PracticeRoute: typeof PracticeRoute
   SceneShotRoute: typeof SceneShotRoute
   ScenesRoute: typeof ScenesRoute
@@ -184,6 +197,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HubRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mistakes': {
+      id: '/mistakes'
+      path: '/mistakes'
+      fullPath: '/mistakes'
+      preLoaderRoute: typeof MistakesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/practice': {
       id: '/practice'
       path: '/practice'
@@ -221,6 +241,7 @@ const rootRouteChildren: RootRouteChildren = {
   ExamRoute: ExamRoute,
   HazardRoute: HazardRoute,
   HubRoute: HubRoute,
+  MistakesRoute: MistakesRoute,
   PracticeRoute: PracticeRoute,
   SceneShotRoute: SceneShotRoute,
   ScenesRoute: ScenesRoute,

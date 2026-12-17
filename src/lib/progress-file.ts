@@ -69,6 +69,7 @@ export function parseProgressData(input: unknown): ProgressData {
       right: v.right as number,
       wrong: v.wrong as number,
       streak: v.streak as number,
+      ...(typeof v.last === "number" && v.last >= 0 ? { last: v.last } : {}),
     };
   }
   const bookmarks: Record<number, true> = {};

@@ -17,6 +17,7 @@ import { useT } from "@/i18n";
 import { practiceSearch } from "@/lib/bank";
 import { cn } from "@/lib/cn";
 import { loadProgress } from "@/lib/progress";
+import { loadExplanations } from "@/lib/explanations";
 import { startSync, useAccount } from "@/lib/sync";
 
 const NAV = [
@@ -48,6 +49,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     loadProgress();
     // After local progress loads: check the admin session and, if signed in, sync.
     void startSync();
+    void loadExplanations();
   }, []);
   const account = useAccount();
   const cloudLabel =
@@ -62,7 +64,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-dvh bg-bg text-ink">
-      <header className="sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur">
+      <header className="sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur print:hidden">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-4 md:px-6 lg:px-8">
           <Link to="/" className="flex min-h-11 min-w-0 items-center gap-2 no-underline">
             <span
@@ -135,7 +137,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </main>
       <nav
         aria-label={t.shell.navMobile}
-        className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 backdrop-blur lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 backdrop-blur lg:hidden print:hidden"
       >
         <ul className="grid grid-cols-5 pb-[env(safe-area-inset-bottom)]">
           {NAV.map((item) => {
