@@ -173,6 +173,13 @@ const en: Messages = {
     relatedTitle: (scene) => `Related questions: ${scene}`,
     practiseSpot: (name, n) => `${name} · practise ${n}`,
     explore: "Explore",
+    fitAll: "Fit all",
+    collapseList: "Collapse list",
+    expandList: "Expand list",
+    zoomIn: "Zoom in",
+    zoomOut: "Zoom out",
+    zoomHint: "Drag to rotate · scroll or pinch to zoom",
+    dragPanel: "Drag to move the panel (arrow keys work too; double-click to reset)",
     done: "Done",
   },
   practice: {
@@ -297,6 +304,37 @@ const en: Messages = {
       classPeriod: "Class period",
       aria: "Cumulative answers: the solid line is what you've done, the dashed line is the plan at your current pace, and horizontal lines mark the three rounds.",
     },
+  },
+  admin: {
+    title: "Admin",
+    intro:
+      "When the admin is signed in, practice progress syncs automatically across your devices. Guests don't sign in; their progress stays on their own device.",
+    notConfigured:
+      "Admin sign-in isn't set up yet. Add ADMIN_PASSWORD and SESSION_SECRET to the Vercel project's environment variables, then redeploy.",
+    username: "Username",
+    password: "Password",
+    signIn: "Sign in",
+    signOut: "Sign out",
+    signedIn: "Signed in as admin",
+    syncing: "Syncing…",
+    synced: (time) => (time ? `Synced (${time})` : "Synced"),
+    syncError: "Sync failed; it will retry.",
+    syncNow: "Sync now",
+    noDatabase: "No database connected yet, so progress stays on this device for now.",
+    syncExplained:
+      "Sign in on any device and progress merges: each question keeps the copy with more practice, and bookmarks, notes, mock exams and daily counts are combined, never overwritten.",
+    guestNote:
+      "Only the admin signs in. Guests just use the app; their progress stays on their device.",
+    comingSoon: "Editing questions, explanations and photos is coming in the next phase.",
+    errors: {
+      invalid: "Wrong username or password.",
+      locked: "Too many attempts. Try again in 15 minutes.",
+      unconfigured: "Admin sign-in isn't set up yet.",
+      network: "Couldn't connect. Try again later.",
+    },
+    cloudSynced: "Progress synced",
+    cloudSyncing: "Syncing progress",
+    cloudError: "Progress sync failed",
   },
   photos: {
     title: "See it on the road",

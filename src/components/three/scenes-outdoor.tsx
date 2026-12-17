@@ -410,7 +410,11 @@ export function GarageScene() {
       {/* Back and side walls, open toward the street on the right */}
       <Box position={[0, 2.2, -5.5]} size={[11, 4.4, 0.2]} color="#e8e2d4" />
       <Box position={[-5.5, 2.2, -1]} size={[0.2, 4.4, 9]} color="#ddd6c6" />
-      <Box position={[0, 4.45, -1]} size={[11, 0.1, 9]} color="#d0c9b8" shadow={false} />
+      {/* Ceiling: one-sided, facing down, so an overview from above sees into the garage. */}
+      <mesh position={[0, 4.45, -1]} rotation={[Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[11, 9]} />
+        <meshStandardMaterial color="#d0c9b8" roughness={0.9} />
+      </mesh>
 
       {/* Shelf with helmets */}
       <Box position={[-1.8, 2.2, -5.2]} size={[3.6, 0.08, 0.5]} color="#8a6a4f" />

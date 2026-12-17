@@ -16,9 +16,11 @@
     "format": "prettier --write .",
     "smoke": "node tools/smoke.mjs",
     "import-bank": "node --experimental-strip-types tools/import-bank.ts",
-    "render-scenes": "node tools/render-scenes.mjs"
+    "render-scenes": "node tools/render-scenes.mjs",
+    "test:sync": "node tools/sync-e2e.mjs"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@react-three/postprocessing": "^3.2.2",
@@ -28,6 +30,7 @@
     "@tanstack/router-plugin": "^1.168.0",
     "@vitejs/plugin-react": "^5.2.0",
     "clsx": "^2.1.1",
+    "jose": "^6.3.1",
     "lightningcss": "^1.28.0",
     "lucide-react": "^0.510.0",
     "nitro": "3.0.260610-beta",

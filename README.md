@@ -70,6 +70,27 @@ npm run render-scenes -- http://localhost:3000          # all scenes, or add sce
 Hotspot label positions live in `src/components/three/anchors.ts` (plain data, so the landing
 page can use them without loading three.js); tests check every anchor names a real hotspot.
 
+## Admin account and sync
+
+Only the owner signs in (`/admin`); guests never do and their progress stays in their browser.
+The admin's progress syncs across devices through a Neon Postgres database (Vercel
+Marketplace, free plan), merging rather than overwriting when two devices both changed
+(`src/lib/progress-merge.ts`).
+
+Environment variables (Vercel project → Settings → Environment Variables):
+
+| Name | Purpose |
+|---|---|
+| `ADMIN_PASSWORD` | Admin password (set it yourself; mark it Sensitive) |
+| `ADMIN_USERNAME` | Optional, defaults to `admin` |
+| `SESSION_SECRET` | Signs the session cookie (random, already set) |
+| `DATABASE_URL` | Added by the Neon integration |
+
+Production syncs the `admin` row; preview deployments and local development use their own
+rows (`admin-preview`, `admin-local`), so testing never touches real progress. For local
+development, `vercel env pull .env.local` and add a local `ADMIN_PASSWORD`; then
+`npm run test:sync` runs a two-device sync test.
+
 ## Progress files
 
 Progress lives in the browser (`localStorage`). The Study hub can export it to a JSON file and
