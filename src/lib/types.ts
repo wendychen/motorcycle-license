@@ -42,12 +42,24 @@ export type ExamRec = {
 };
 
 export type PracticeMode =
-  "traps" | "mistakes" | "signs" | "unseen" | "bookmarks" | "arch" | "topic" | "random" | "one";
+  | "traps"
+  | "mistakes"
+  | "signs"
+  | "unseen"
+  | "bookmarks"
+  | "arch"
+  | "topic"
+  | "spot"
+  | "scene"
+  | "random"
+  | "one";
 
 export type PracticeSearch = {
   mode: PracticeMode;
   arch: string;
   topic: string;
+  /** "scene/hotspot" for spot mode, or a scene id for scene mode. */
+  place: string;
   n: number;
   id: number;
   seed: number;

@@ -46,6 +46,15 @@ add a "rule updated" note to that question's explanation.
 - Official mock exam: https://www.mvdis.gov.tw/
 - Law changes: https://motclaw.motc.gov.tw/
 
+## Scenes
+
+`src/data/scenes.ts` defines 10 road scenes (intersection, open road, mountain road…) and the
+labelled points ("hotspots") in each. `src/data/question-tags.json` tags every question with
+its main hotspot, up to two others it also fits, a short note of what it tests, and
+`penalty: true` when the answer depends on a legal number (fine, points, suspension, deadline)
+and should be re-checked when laws change. `/scenes` lists them all and links each point to a
+practice set. Tests fail if a question is untagged or a point is empty.
+
 ## Languages
 
 繁體中文 and English, switched from the menu at the top right. The choice is stored in a `lang`

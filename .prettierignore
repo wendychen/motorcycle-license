@@ -2,3 +2,4 @@ src/data/questions.json
 src/routeTree.gen.ts
 .vercel/
 screenshots/
+src/data/question-tags.json

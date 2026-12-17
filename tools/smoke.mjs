@@ -11,7 +11,7 @@ import { mkdirSync } from "node:fs";
 import { chromium } from "playwright";
 
 const base = (process.argv[2] ?? "http://localhost:3000").replace(/\/$/, "");
-const ROUTES = ["/", "/practice", "/exam", "/sheet", "/hazard"];
+const ROUTES = ["/", "/scenes", "/practice", "/exam", "/sheet", "/hazard"];
 const VIEWPORTS = { desktop: { width: 1280, height: 800 }, mobile: { width: 390, height: 844 } };
 const STORE_KEY = "motorcycle-license-1151-v1";
 mkdirSync("screenshots", { recursive: true });
@@ -160,6 +160,26 @@ console.log("\ninteractions");
     current?.startsWith("第 2 題"),
     "exam auto-advances after a choice",
     `exam stayed on ${current}`,
+  );
+  await page.close();
+}
+
+// Scene map: a hotspot's practice link starts a session with exactly its questions.
+{
+  const { page, errors } = await newPage(VIEWPORTS.desktop, { locale: "en" });
+  await page.goto(base + "/scenes", { waitUntil: "networkidle" });
+  const link = page
+    .locator("#railway")
+    .getByRole("link", { name: /^Practise \d+$/ })
+    .first();
+  const expected = Number((await link.innerText()).match(/\d+/)[0]);
+  await link.click();
+  await page.waitForURL(/mode=spot/);
+  const counter = await page.getByText(/^1 \/ \d+$/).innerText();
+  check(
+    counter === `1 / ${expected}` && !errors.length,
+    "hotspot practice includes all of its questions",
+    `expected ${expected}, got "${counter}" ${errors.join(" ")}`,
   );
   await page.close();
 }
