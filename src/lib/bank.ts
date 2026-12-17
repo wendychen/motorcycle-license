@@ -100,7 +100,7 @@ export function questionsInArch(id: ArchId) {
 
 /** Full search params for /practice, so call sites only spell out what differs. */
 export function practiceSearch(partial: Partial<PracticeSearch> = {}): PracticeSearch {
-  return { mode: "traps", n: 20, arch: "", topic: "", id: 0, seed: 0, ...partial };
+  return { mode: "traps", n: 20, arch: "", topic: "", place: "", id: 0, seed: 0, ...partial };
 }
 
 export type TopicGroup = { arch: ArchId; id: TopicId; count: number; hard: number };
@@ -150,6 +150,8 @@ export function selectQuestions(args: {
   mode: PracticeMode;
   arch?: string;
   topic?: string;
+  /** Question ids for spot/scene modes, resolved by the caller from the scene tags. */
+  ids?: number[];
   id?: number;
   n: number;
   stats: Record<number, Stat>;
@@ -186,6 +188,15 @@ export function selectQuestions(args: {
       const hot = hard.filter((q) => needsReview(stats[q.id]));
       const rest = hard.filter((q) => !needsReview(stats[q.id]));
       return [...shuffle(hot, rand), ...shuffle(rest, rand)].slice(0, n);
+    }
+    case "spot":
+    case "scene": {
+      // Practise every question for the place, so ignore n.
+      const wanted = new Set(args.ids ?? []);
+      return shuffle(
+        bank.filter((q) => wanted.has(q.id)),
+        rand,
+      );
     }
     case "random":
       return mix(bank);

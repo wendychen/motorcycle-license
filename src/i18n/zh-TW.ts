@@ -10,7 +10,7 @@ const zhTW = {
   shell: {
     appName: "機車筆試練習",
     edition: "公路局題庫 · 115.1 版",
-    nav: { home: "首頁", traps: "易錯", exam: "文字題練習", sheet: "數字" },
+    nav: { home: "首頁", scenes: "情境", traps: "易錯", exam: "模擬考", sheet: "數字" },
     navMain: "主要",
     navMobile: "行動",
     language: "語言",
@@ -111,6 +111,8 @@ const zhTW = {
       bookmarks: "收藏",
       arch: "架構練習",
       topic: "主題練習",
+      spot: "情境練習",
+      scene: "情境練習",
       random: "隨機練習",
       one: "單題",
     } satisfies Record<PracticeMode, string>,
@@ -187,6 +189,15 @@ const zhTW = {
     youPicked: (option: string) => `你選了：${option}`,
     blank: "這題空白。",
     correctAnswer: (option: string) => `正確答案：${option}。`,
+  },
+  scenes: {
+    title: "情境地圖",
+    intro: (n: number, scenes: number) =>
+      `把 ${n} 題依「在哪裡會遇到」分到 ${scenes} 個道路情境。點一個重點，就練跟它有關的全部題目。`,
+    practiceScene: (n: number) => `練這個情境 ${n} 題`,
+    practiceSpot: (n: number) => `練 ${n} 題`,
+    alsoNote: "灰色題號：主要屬於別的情境，這裡也適用。",
+    questionLink: (id: number) => `第 ${id} 題`,
   },
   sheet: {
     title: "必背數字",

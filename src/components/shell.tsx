@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { Hash, House, Timer, TriangleAlert } from "lucide-react";
+import { Hash, House, Map as MapIcon, Timer, TriangleAlert } from "lucide-react";
 import { LanguageMenu } from "@/components/language-menu";
 import { useT } from "@/i18n";
 import { practiceSearch } from "@/lib/bank";
@@ -9,6 +9,12 @@ import { loadProgress } from "@/lib/progress";
 
 const NAV = [
   { to: "/", key: "home", icon: House, match: (path: string) => path === "/" },
+  {
+    to: "/scenes",
+    key: "scenes",
+    icon: MapIcon,
+    match: (path: string) => path.startsWith("/scenes"),
+  },
   {
     to: "/practice",
     search: practiceSearch(),
@@ -75,7 +81,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         aria-label={t.shell.navMobile}
         className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 backdrop-blur sm:hidden"
       >
-        <ul className="grid grid-cols-4 pb-[env(safe-area-inset-bottom)]">
+        <ul className="grid grid-cols-5 pb-[env(safe-area-inset-bottom)]">
           {NAV.map((item) => {
             const on = item.match(path);
             const Icon = item.icon;

@@ -13,7 +13,7 @@ const en: Messages = {
   shell: {
     appName: "Motorcycle License Quiz",
     edition: "Official question bank · 115.1",
-    nav: { home: "Home", traps: "Tricky", exam: "Mock exam", sheet: "Numbers" },
+    nav: { home: "Home", scenes: "Scenes", traps: "Tricky", exam: "Mock exam", sheet: "Numbers" },
     navMain: "Main",
     navMobile: "Navigation",
     language: "Language",
@@ -140,6 +140,8 @@ const en: Messages = {
       bookmarks: "Bookmarks",
       arch: "Practice by part",
       topic: "Practice by topic",
+      spot: "Scene practice",
+      scene: "Scene practice",
       random: "Random practice",
       one: "Single question",
     },
@@ -219,6 +221,15 @@ const en: Messages = {
     youPicked: (option) => `You chose: ${option}`,
     blank: "Left blank.",
     correctAnswer: (option) => `Correct answer: ${option}.`,
+  },
+  scenes: {
+    title: "Scene map",
+    intro: (n, scenes) =>
+      `All ${n} questions grouped by where you'd meet them, across ${scenes} road scenes. Pick a spot to practise every question about it.`,
+    practiceScene: (n) => `Practise this scene · ${plural(n, "question")}`,
+    practiceSpot: (n) => `Practise ${n}`,
+    alsoNote: "Grey numbers mainly belong to another scene but apply here too.",
+    questionLink: (id) => `Question ${id}`,
   },
   sheet: {
     title: "Numbers to memorize",

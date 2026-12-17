@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ExamRouteImport } from './routes/exam'
 import { Route as HazardRouteImport } from './routes/hazard'
 import { Route as PracticeRouteImport } from './routes/practice'
+import { Route as ScenesRouteImport } from './routes/scenes'
 import { Route as SheetRouteImport } from './routes/sheet'
 
 const IndexRoute = IndexRouteImport.update({
@@ -35,6 +36,11 @@ const PracticeRoute = PracticeRouteImport.update({
   path: '/practice',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ScenesRoute = ScenesRouteImport.update({
+  id: '/scenes',
+  path: '/scenes',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SheetRoute = SheetRouteImport.update({
   id: '/sheet',
   path: '/sheet',
@@ -46,6 +52,7 @@ export interface FileRoutesByFullPath {
   '/exam': typeof ExamRoute
   '/hazard': typeof HazardRoute
   '/practice': typeof PracticeRoute
+  '/scenes': typeof ScenesRoute
   '/sheet': typeof SheetRoute
 }
 export interface FileRoutesByTo {
@@ -53,6 +60,7 @@ export interface FileRoutesByTo {
   '/exam': typeof ExamRoute
   '/hazard': typeof HazardRoute
   '/practice': typeof PracticeRoute
+  '/scenes': typeof ScenesRoute
   '/sheet': typeof SheetRoute
 }
 export interface FileRoutesById {
@@ -61,14 +69,16 @@ export interface FileRoutesById {
   '/exam': typeof ExamRoute
   '/hazard': typeof HazardRoute
   '/practice': typeof PracticeRoute
+  '/scenes': typeof ScenesRoute
   '/sheet': typeof SheetRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/exam' | '/hazard' | '/practice' | '/sheet'
+  fullPaths: '/' | '/exam' | '/hazard' | '/practice' | '/scenes' | '/sheet'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/exam' | '/hazard' | '/practice' | '/sheet'
-  id: '__root__' | '/' | '/exam' | '/hazard' | '/practice' | '/sheet'
+  to: '/' | '/exam' | '/hazard' | '/practice' | '/scenes' | '/sheet'
+  id:
+    '__root__' | '/' | '/exam' | '/hazard' | '/practice' | '/scenes' | '/sheet'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -76,6 +86,7 @@ export interface RootRouteChildren {
   ExamRoute: typeof ExamRoute
   HazardRoute: typeof HazardRoute
   PracticeRoute: typeof PracticeRoute
+  ScenesRoute: typeof ScenesRoute
   SheetRoute: typeof SheetRoute
 }
 
@@ -109,6 +120,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PracticeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/scenes': {
+      id: '/scenes'
+      path: '/scenes'
+      fullPath: '/scenes'
+      preLoaderRoute: typeof ScenesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sheet': {
       id: '/sheet'
       path: '/sheet'
@@ -124,6 +142,7 @@ const rootRouteChildren: RootRouteChildren = {
   ExamRoute: ExamRoute,
   HazardRoute: HazardRoute,
   PracticeRoute: PracticeRoute,
+  ScenesRoute: ScenesRoute,
   SheetRoute: SheetRoute,
 }
 export const routeTree = rootRouteImport
