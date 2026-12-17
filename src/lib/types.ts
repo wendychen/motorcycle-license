@@ -2,14 +2,26 @@ export type ArchId = "arch1" | "arch2" | "arch3";
 
 export type Choice = 1 | 2 | 3;
 
+export type TopicId =
+  | "cargo"
+  | "accidents"
+  | "prohibited"
+  | "inspection"
+  | "general"
+  | "intersections"
+  | "large-vehicles"
+  | "turning"
+  | "on-the-road"
+  | "lights";
+
 export type Question = {
   id: number;
   answer: Choice;
   stem: string;
   options: [string, string, string];
   arch: ArchId;
-  /** Sub-topic heading from the official bank, e.g. 貨物裝載. */
-  topic: string;
+  /** Sub-topic from the official bank's headings. */
+  topic: TopicId;
   image?: string;
 };
 
@@ -30,12 +42,24 @@ export type ExamRec = {
 };
 
 export type PracticeMode =
-  "traps" | "mistakes" | "signs" | "unseen" | "bookmarks" | "arch" | "topic" | "random" | "one";
+  | "traps"
+  | "mistakes"
+  | "signs"
+  | "unseen"
+  | "bookmarks"
+  | "arch"
+  | "topic"
+  | "spot"
+  | "scene"
+  | "random"
+  | "one";
 
 export type PracticeSearch = {
   mode: PracticeMode;
   arch: string;
   topic: string;
+  /** "scene/hotspot" for spot mode, or a scene id for scene mode. */
+  place: string;
   n: number;
   id: number;
   seed: number;

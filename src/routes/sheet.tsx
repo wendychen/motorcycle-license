@@ -1,56 +1,58 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { ARCHES, numberCards, practiceSearch, topicLabel } from "@/lib/bank";
+import { useLocale, useT } from "@/i18n";
+import { ARCHES, numberCards, practiceSearch, type NumberCard } from "@/lib/bank";
+import type { TopicId } from "@/lib/types";
 
 export const Route = createFileRoute("/sheet")({
   component: SheetPage,
 });
 
 function SheetPage() {
-  const cards = useMemo(() => numberCards(), []);
+  const t = useT();
+  const locale = useLocale();
+  const cards = useMemo(() => numberCards(locale), [locale]);
   const [query, setQuery] = useState("");
-  const q = query.trim();
+  const q = query.trim().toLowerCase();
   const filtered = q
     ? cards.filter((card) => {
-        const blob = `${card.q.id} ${card.q.stem} ${card.q.topic} ${card.keep.join(" ")} ${card.q.options[card.q.answer - 1]}`;
-        return blob.includes(q);
+        const blob = `${card.q.id} ${card.text.stem} ${t.topics[card.q.topic].full} ${card.keep.join(" ")} ${card.text.options[card.q.answer - 1]}`;
+        return blob.toLowerCase().includes(q);
       })
     : cards;
 
   return (
     <div className="flex flex-col gap-4">
       <header>
-        <h1 className="text-2xl font-semibold">必背數字</h1>
-        <p className="mt-2 text-sm leading-relaxed text-muted">
-          這些題的選項只差一個數字或年限。先記正解裡的數字，再回去看整題。共 {cards.length} 題。
-        </p>
+        <h1 className="text-2xl font-semibold">{t.sheet.title}</h1>
+        <p className="mt-2 text-sm leading-relaxed text-muted">{t.sheet.intro(cards.length)}</p>
       </header>
       <input
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="搜 酒、公尺、罰鍰、年"
-        aria-label="搜尋數字題"
+        placeholder={t.sheet.placeholder}
+        aria-label={t.sheet.searchLabel}
         className="h-12 w-full rounded-lg bg-surface px-3 text-sm ring-1 ring-line outline-none focus:ring-2 focus:ring-primary"
       />
       {ARCHES.map((arch) => {
         const rows = filtered.filter((card) => card.q.arch === arch.id);
         if (!rows.length) return null;
-        const byCat = new Map<string, typeof rows>();
+        const byTopic = new Map<TopicId, NumberCard[]>();
         for (const row of rows) {
-          const list = byCat.get(row.q.topic) ?? [];
+          const list = byTopic.get(row.q.topic) ?? [];
           list.push(row);
-          byCat.set(row.q.topic, list);
+          byTopic.set(row.q.topic, list);
         }
         return (
           <section key={arch.id}>
             <h2 className="text-sm font-semibold">
-              架構{arch.numeral} · {arch.title}
+              {t.sheet.archHeading(t.arches[arch.id].numeral, t.arches[arch.id].title)}
             </h2>
             <div className="mt-2 grid gap-2">
-              {[...byCat.entries()].map(([name, list]) => (
-                <details key={name} className="rounded-xl bg-surface ring-1 ring-line" open={!!q}>
-                  <summary className="cursor-pointer list-none px-4 py-3 text-sm font-medium">
-                    {topicLabel(name)}
+              {[...byTopic.entries()].map(([topic, list]) => (
+                <details key={topic} className="rounded-xl bg-surface ring-1 ring-line" open={!!q}>
+                  <summary className="min-h-11 cursor-pointer list-none px-4 py-3 text-sm font-medium">
+                    {t.topics[topic].short}
                     <span className="ml-2 tabular-nums text-faint">{list.length}</span>
                   </summary>
                   <ul className="grid gap-px border-t border-line bg-line">
@@ -63,15 +65,17 @@ function SheetPage() {
                           <Link
                             to="/practice"
                             search={practiceSearch({ mode: "one", n: 1, id: card.q.id })}
-                            className="shrink-0 text-xs text-muted no-underline"
+                            className="inline-flex min-h-11 shrink-0 items-center text-xs text-muted no-underline"
                           >
-                            題號 {card.q.id}
+                            {t.sheet.questionNo(card.q.id)}
                           </Link>
                         </div>
                         <p className="mt-1 text-sm leading-relaxed">
-                          {card.q.stem || card.q.options[card.q.answer - 1]}
+                          {card.text.stem || card.text.options[card.q.answer - 1]}
                         </p>
-                        <p className="mt-1 text-xs text-faint">不要記成 {card.decoys.join("、")}</p>
+                        <p className="mt-1 text-xs text-faint">
+                          {t.sheet.dontConfuse(card.decoys)}
+                        </p>
                       </li>
                     ))}
                   </ul>
@@ -81,7 +85,7 @@ function SheetPage() {
           </section>
         );
       })}
-      {!filtered.length && <p className="text-sm text-muted">沒有相符的數字題。</p>}
+      {!filtered.length && <p className="text-sm text-muted">{t.sheet.noMatch}</p>}
     </div>
   );
 }

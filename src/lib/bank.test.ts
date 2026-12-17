@@ -1,12 +1,16 @@
 import { describe, expect, it } from "vitest";
+import rawQuestions from "@/data/questions.json";
+import englishQuestions from "@/data/questions.en.json";
 import {
   ARCHES,
   getQuestion,
+  numberCards,
   pickExam,
+  questionText,
   searchQuestions,
   selectQuestions,
   TEXT_BANK_TOTAL,
-  topicGroups,
+  TOPIC_IDS,
 } from "@/lib/bank";
 import { needsReview, nextStat } from "@/lib/progress";
 
@@ -25,7 +29,7 @@ describe("question bank data", () => {
   });
 
   it("has no section headings glued onto option text", () => {
-    const topics = topicGroups().map((t) => t.name);
+    const topics = Object.keys(TOPIC_IDS);
     for (let id = 1; id <= 808; id++) {
       for (const option of getQuestion(id)!.options) {
         for (const topic of topics) expect(option.endsWith(topic), `#${id}`).toBe(false);
@@ -85,24 +89,58 @@ describe("selection", () => {
   it("filters by sub-topic", () => {
     const list = selectQuestions({
       mode: "topic",
-      topic: "貨物裝載",
+      topic: "cargo",
       n: 40,
       stats: {},
       bookmarks: {},
     });
     expect(list.length).toBe(17);
-    expect(list.every((q) => q.topic === "貨物裝載")).toBe(true);
+    expect(list.every((q) => q.topic === "cargo")).toBe(true);
   });
 });
 
 describe("search", () => {
   it("ignores whitespace differences", () => {
-    expect(searchQuestions("死亡的機率").map((q) => q.id)).toContain(805);
-    expect(searchQuestions("30 公 里").length).toBeGreaterThan(0);
+    expect(searchQuestions("死亡的機率", "zh-TW").map((q) => q.id)).toContain(805);
+    expect(searchQuestions("30 公 里", "zh-TW").length).toBeGreaterThan(0);
   });
 
   it("looks up a question by number", () => {
-    expect(searchQuestions("42").map((q) => q.id)).toEqual([42]);
-    expect(searchQuestions("9999")).toEqual([]);
+    expect(searchQuestions("42", "zh-TW").map((q) => q.id)).toEqual([42]);
+    expect(searchQuestions("9999", "zh-TW")).toEqual([]);
+  });
+});
+
+describe("English edition", () => {
+  it("covers every question with the same answer", () => {
+    expect(englishQuestions).toHaveLength(rawQuestions.length);
+    englishQuestions.forEach((q, i) => {
+      expect(q.id).toBe(rawQuestions[i].id);
+      expect(q.answer, `#${q.id}`).toBe(rawQuestions[i].answer);
+      expect(
+        q.options.every((o) => o.length > 0),
+        `#${q.id}`,
+      ).toBe(true);
+    });
+  });
+
+  it("has a stem exactly where the Chinese bank has one", () => {
+    englishQuestions.forEach((q, i) => expect(!!q.stem, `#${q.id}`).toBe(!!rawQuestions[i].stem));
+  });
+
+  it("returns English text for English and Chinese otherwise", () => {
+    const q = getQuestion(1)!;
+    expect(questionText(q, "en").options).toEqual(["head", "shoulder", "waist"]);
+    expect(questionText(q, "zh-TW").options).toEqual(["頭部", "肩部", "腰部"]);
+  });
+
+  it("searches the English text", () => {
+    expect(searchQuestions("license plate", "en").map((q) => q.id)).toContain(263);
+    expect(searchQuestions("license plate", "zh-TW")).toEqual([]);
+  });
+
+  it("reads number cards from the displayed language", () => {
+    const card = numberCards("en").find((c) => c.q.id === 3);
+    expect(card?.keep).toEqual(["80"]);
   });
 });

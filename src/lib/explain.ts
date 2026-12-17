@@ -5,18 +5,15 @@ const NEG = /何者錯誤|何者為非|何者不正確|下列何者錯|錯誤的
 export type Explain = {
   kind: "figure" | "negation" | "number" | "plain";
   hard: boolean;
-  lead: string;
 };
-
-function tidy(s: string) {
-  return s.replace(/\s+/g, "").replace(/[。．.]$/, "");
-}
 
 export function numbersIn(s: string): string[] {
   return [...s.matchAll(/\d+(?:\.\d+)?/g)].map((m) => m[0]);
 }
 
-export function competingNumbers(q: Question): { keep: string[]; decoys: string[] } | null {
+export function competingNumbers(
+  q: Pick<Question, "options" | "answer">,
+): { keep: string[]; decoys: string[] } | null {
   const keep = [...new Set(numbersIn(q.options[q.answer - 1]))];
   const decoys = [
     ...new Set(
@@ -40,9 +37,5 @@ export function explain(q: Question): Explain {
   const nums = competingNumbers(q);
   const kind = !q.stem ? "figure" : NEG.test(q.stem) ? "negation" : nums ? "number" : "plain";
 
-  return {
-    kind,
-    hard: isHard(q),
-    lead: `正確答案：${tidy(q.options[q.answer - 1])}。`,
-  };
+  return { kind, hard: isHard(q) };
 }

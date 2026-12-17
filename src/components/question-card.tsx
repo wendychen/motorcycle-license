@@ -1,5 +1,6 @@
 import { Bookmark, Flag } from "lucide-react";
-import { ARCHES, BANK_SOURCE_URL, topicLabel } from "@/lib/bank";
+import { useLocale, useT } from "@/i18n";
+import { bankPdfUrl, questionText } from "@/lib/bank";
 import { cn } from "@/lib/cn";
 import { explain } from "@/lib/explain";
 import { useProgress } from "@/lib/progress";
@@ -24,26 +25,28 @@ export function QuestionCard({
 }) {
   const bookmarked = useProgress((s) => !!s.bookmarks[q.id]);
   const toggleBookmark = useProgress((s) => s.toggleBookmark);
-  const arch = ARCHES.find((a) => a.id === q.arch);
+  const t = useT();
+  const locale = useLocale();
+  const { stem, options } = questionText(q, locale);
 
   return (
     <article className="rounded-xl bg-surface p-4 shadow-sm ring-1 ring-line sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <p className="text-xs text-muted">
-          官方題號 {q.id}
+          {t.question.officialNo(q.id)}
           <span className="px-1.5 text-faint">/</span>
-          {arch?.title} · {topicLabel(q.topic)}
+          {t.arches[q.arch].title} · {t.topics[q.topic].short}
         </p>
         <div className="flex shrink-0 gap-1">
           {onToggleFlag && (
-            <IconToggle on={!!flagged} onClick={onToggleFlag} label="標記稍後再看" tone="amber">
+            <IconToggle on={!!flagged} onClick={onToggleFlag} label={t.question.flag} tone="amber">
               <Flag className="size-4" aria-hidden="true" />
             </IconToggle>
           )}
           <IconToggle
             on={bookmarked}
             onClick={() => toggleBookmark(q.id)}
-            label="收藏這題"
+            label={t.question.bookmark}
             tone="good"
           >
             <Bookmark className="size-4" aria-hidden="true" />
@@ -54,27 +57,27 @@ export function QuestionCard({
       {q.image && (
         <img
           src={q.image}
-          alt={`官方題庫第 ${q.id} 題插圖`}
+          alt={t.question.imageAlt(q.id)}
           className="mx-auto mt-3 max-h-52 w-auto rounded-lg bg-paper object-contain p-3"
         />
       )}
 
       <h2 className="mt-4 text-lg font-semibold leading-relaxed">
-        {q.stem || "請依上方官方題庫插圖判讀。"}
+        {stem || t.question.figurePrompt}
       </h2>
-      {!q.stem && (
+      {!stem && (
         <a
-          href={BANK_SOURCE_URL}
+          href={bankPdfUrl(locale)}
           target="_blank"
           rel="noreferrer"
           className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-primary underline"
         >
-          查看官方 PDF 原題（第 {q.id} 題）
+          {t.question.viewPdf(q.id)}
         </a>
       )}
 
-      <div className="mt-4 grid gap-2" role="group" aria-label="選項">
-        {q.options.map((option, i) => {
+      <div className="mt-4 grid gap-2" role="group" aria-label={t.question.options}>
+        {options.map((option, i) => {
           const choice = (i + 1) as Choice;
           return (
             <OptionButton
@@ -93,8 +96,8 @@ export function QuestionCard({
       {revealed && (
         <div className="mt-4 rounded-lg bg-paper px-4 py-3" aria-live="polite">
           <p className="text-xs font-semibold text-primary">
-            {pick === q.answer ? "答對" : "這題記下來"}
-            {explain(q).hard ? " · 易錯" : ""}
+            {pick === q.answer ? t.question.correct : t.question.wrong}
+            {explain(q).hard ? ` · ${t.question.hardTag}` : ""}
           </p>
         </div>
       )}
@@ -187,16 +190,17 @@ function IconToggle({
 }
 
 function MemoBox({ id }: { id: number }) {
+  const t = useT();
   const memo = useProgress((s) => s.memos[id] ?? "");
   const setMemo = useProgress((s) => s.setMemo);
   return (
     <div className="mt-4 rounded-lg border border-line bg-surface p-3">
       <div className="mb-2 flex items-center justify-between gap-3">
         <label htmlFor={`memo-${id}`} className="text-sm font-medium">
-          個人備忘
+          {t.question.memo}
         </label>
         <span id={`memo-help-${id}`} className="text-xs text-muted">
-          自動儲存於這台裝置
+          {t.question.memoHelp}
         </span>
       </div>
       <textarea
@@ -206,7 +210,7 @@ function MemoBox({ id }: { id: number }) {
         maxLength={2000}
         rows={3}
         onChange={(event) => setMemo(id, event.currentTarget.value)}
-        placeholder="記下這題的重點或容易混淆的地方…"
+        placeholder={t.question.memoPlaceholder}
         className="w-full resize-y rounded-md bg-paper p-3 text-sm leading-relaxed text-ink ring-1 ring-line placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary"
       />
       <p className="mt-1 text-right text-xs text-muted">{memo.length}/2000</p>

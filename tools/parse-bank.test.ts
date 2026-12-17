@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeText, parseBank } from "./parse-bank";
+import { normalizeText, parseBank, parseEnglishBank } from "./parse-bank";
 
 const SAMPLE = `機車駕照筆試題庫 115.1
 — 1 —
@@ -35,6 +35,8 @@ describe("parseBank", () => {
 
   it("assigns arch and sub-topic from headings", () => {
     expect(questions[0]).toMatchObject({ arch: "arch1", topic: "貨物裝載", answer: 2 });
+    // The last question of a section keeps its own topic, not the next heading's.
+    expect(questions[1].topic).toBe("貨物裝載");
     expect(questions[2].topic).toBe("事故預防及處理");
   });
 
@@ -51,8 +53,64 @@ describe("parseBank", () => {
   });
 });
 
+describe("figure question typos", () => {
+  it("treats a bracket-only stem as empty", () => {
+    const { questions } = parseBank(`━━━━
+正確觀念與態度
+━━━━
+貨物裝載
+題號 答案
+1
+1
+((1)近鐵路平交道線(2)近障礙物線(3)路寬變更線。
+`);
+    expect(questions[0].stem).toBe("");
+    expect(questions[0].options[0]).toBe("近鐵路平交道線");
+  });
+});
+
 describe("normalizeText", () => {
   it("keeps spaces between numbers and CJK but drops CJK-CJK gaps", () => {
     expect(normalizeText("吊銷駕 照 3 年")).toBe("吊銷駕照 3 年");
+  });
+});
+
+describe("parseEnglishBank", () => {
+  const { questions, warnings } = parseEnglishBank(`Motorcycle License
+Category
+Correct Concepts and Attitudes
+No.
+An
+s
+Question Content
+1
+2
+The height of items carried must not exceed the driver's (1)
+head (2) shoulder (3) waist.
+2
+1
+
+(1) Vehicle gross weight limit (2) Vehicle load capacity limit (3) Vehicle curb
+weight
+3
+3
+Use a two-
+stage turn (1) a (2) b (3) c
+`);
+
+  it("parses stems and inline options, joining wrapped lines with spaces", () => {
+    expect(warnings).toEqual([]);
+    expect(questions[0]).toEqual({
+      id: 1,
+      answer: 2,
+      stem: "The height of items carried must not exceed the driver's",
+      options: ["head", "shoulder", "waist"],
+    });
+    expect(questions[1].stem).toBe("");
+    expect(questions[1].options[2]).toBe("Vehicle curb weight");
+  });
+
+  it("rejoins words hyphenated across a line break", () => {
+    expect(questions[2].stem).toBe("Use a two-stage turn");
   });
 });

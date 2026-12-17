@@ -14,7 +14,7 @@ const q = (id: number): Question => ({
   stem: `q${id}`,
   options: ["a", "b", "c"],
   arch: "arch1",
-  topic: "t",
+  topic: "cargo",
 });
 const qs = [q(1), q(2), q(3)];
 
