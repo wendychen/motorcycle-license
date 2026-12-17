@@ -23,6 +23,7 @@ export function QuestionCard({
   onToggleFlag?: () => void;
 }) {
   const bookmarked = useProgress((s) => !!s.bookmarks[q.id]);
+  const stat = useProgress((s) => s.stats[q.id]);
   const toggleBookmark = useProgress((s) => s.toggleBookmark);
   const t = useT();
   const locale = useLocale();
@@ -35,6 +36,11 @@ export function QuestionCard({
           {t.question.officialNo(q.id)}
           <span className="px-1.5 text-faint">/</span>
           {t.arches[q.arch].title} · {t.topics[q.topic].short}
+          {stat && stat.seen > 0 && (
+            <span className="mt-0.5 block text-faint">
+              {t.question.practised(stat.seen, stat.right)}
+            </span>
+          )}
         </p>
         <div className="flex shrink-0 gap-1">
           {onToggleFlag && (

@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
+import { ProgressTransfer } from "@/components/progress-transfer";
 import { StudyPlan } from "@/components/study-plan";
 import { useLocale, useT } from "@/i18n";
 import {
@@ -191,6 +192,8 @@ function Hub() {
           </ul>
         )}
       </section>
+
+      <ProgressTransfer />
 
       <footer className="border-t border-line pt-4 text-xs leading-relaxed text-faint">
         {t.home.footer}

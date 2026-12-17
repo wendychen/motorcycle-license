@@ -53,3 +53,14 @@ describe("placeName", () => {
     expect(placeName("nowhere", "en")).toBeUndefined();
   });
 });
+
+describe("3D anchors", () => {
+  it("only pin labels to hotspots that exist in that scene", async () => {
+    const { SCENE_ANCHORS } = await import("@/components/three/anchors");
+    for (const [scene, anchors] of Object.entries(SCENE_ANCHORS)) {
+      for (const hotspot of Object.keys(anchors)) {
+        expect(isHotspotId(`${scene}/${hotspot}`), `${scene}/${hotspot}`).toBe(true);
+      }
+    }
+  });
+});
