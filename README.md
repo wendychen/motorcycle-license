@@ -1,0 +1,48 @@
+# 機車筆試練習 · Motorcycle license quiz
+
+Practice app for Taiwan's motorcycle written test, built on the Highway Bureau's official
+question bank (115.1, 808 text questions). TanStack Start + React 19 + Tailwind v4, deployed
+on Vercel. Progress is stored in the browser (localStorage); there is no backend or account.
+
+## Develop
+
+```sh
+npm install
+npm run dev          # http://localhost:3000
+npm run typecheck
+npm run lint
+npm test             # unit tests (Vitest)
+npm run build && npm run preview
+npm run smoke -- http://localhost:3000   # browser check, desktop + mobile (needs `npx playwright install chromium`)
+```
+
+## Question data
+
+`src/data/questions.json` is generated from the official PDF. Don't edit it by hand.
+
+```sh
+npm run import-bank -- path/to/機車駕照筆試題庫.pdf   # needs `mutool` (MuPDF) on PATH
+```
+
+The importer prints which questions were added, removed, reworded or had their answer
+changed, so a new bank version can be reviewed before committing. Question images live in
+`public/question-images/` and are mapped in `src/data/question-images.ts`.
+
+### Answers always follow the official bank
+
+The real exam is graded against the official answer key, so **never change an answer to
+match a newer law**. When a law changes before the bank does, keep the official answer and
+add a "rule updated" note to that question's explanation.
+
+### Checking for a new bank version
+
+- Highway Bureau bank downloads: https://www.thb.gov.tw/ (駕照考驗 → 筆試題庫)
+- Official mock exam: https://www.mvdis.gov.tw/
+- Law changes: https://motclaw.motc.gov.tw/
+
+## Exam format (since 2026-01-30)
+
+50 multiple-choice questions, 30 minutes, 85 to pass: 正確觀念與態度 24%, 主動停讓文化 24%,
+安全駕駛能力 22%, 危險感知 30% (15 hazard-perception scenario/video questions). The bank PDF has
+no hazard-perception questions, so the mock exam here covers the 35 text questions
+(12 / 12 / 11).

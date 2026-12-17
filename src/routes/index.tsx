@@ -7,18 +7,19 @@ import {
   BANK_SOURCE_URL,
   MOTC_RULES_URL,
   OFFICIAL_EXAM_URL,
-  categoryGroups,
+  practiceSearch,
+  topicGroups,
+  topicLabel,
   hardSummary,
   questionsInArch,
   searchQuestions,
 } from "@/lib/bank";
 import { needsReview, useProgress } from "@/lib/progress";
+import type { PracticeSearch } from "@/lib/types";
 
 export const Route = createFileRoute("/")({
   component: Home,
 });
-
-const searchEmpty = { mode: "traps" as const, n: 20, arch: "", cat: "", id: 0, seed: 0 };
 
 function Home() {
   const stats = useProgress((s) => s.stats);
@@ -26,7 +27,7 @@ function Home() {
   const reset = useProgress((s) => s.reset);
   const [query, setQuery] = useState("");
   const [confirmReset, setConfirmReset] = useState(false);
-  const groups = useMemo(() => categoryGroups(), []);
+  const groups = useMemo(() => topicGroups(), []);
   const hits = useMemo(() => searchQuestions(query), [query]);
 
   const seen = Object.values(stats).filter((s) => s.seen > 0).length;
@@ -46,19 +47,27 @@ function Home() {
           alt="停在台灣山路觀景處的深綠色街車，遠方是晨霧中的山巒"
           className="absolute inset-0 -z-20 size-full object-cover object-[62%_center]"
         />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-r from-ink/95 via-ink/75 to-ink/20" />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 bg-linear-to-r from-ink/95 via-ink/75 to-ink/20"
+        />
         <div className="max-w-xl">
-          <p className="text-xs font-medium tracking-[0.16em] text-surface/75">機車筆試・公路局題庫 115.1 版</p>
+          <p className="text-xs font-medium tracking-[0.16em] text-surface/75">
+            機車筆試・公路局題庫 115.1 版
+          </p>
           <h1 className="mt-3 text-balance text-3xl font-semibold leading-tight sm:text-4xl">
-            轉油門可以很猛，<br className="hidden sm:block" />選答案要很穩。
+            轉油門可以很猛，
+            <br className="hidden sm:block" />
+            選答案要很穩。
           </h1>
           <p className="mt-3 max-w-lg text-sm leading-relaxed text-surface/85">
-            808 題文字題，從易錯題到正式配比模擬，一步步把考照準備好。正式筆試 50 題、30 分鐘，85 分及格。
+            808 題文字題，從易錯題到正式配比模擬，一步步把考照準備好。正式筆試 50 題、30 分鐘，85
+            分及格。
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
             <Link
               to="/practice"
-              search={{ ...searchEmpty, mode: "traps", n: 15 }}
+              search={practiceSearch({ mode: "traps", n: 15 })}
               className="inline-flex min-h-12 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-surface no-underline transition-colors hover:bg-primary-2"
             >
               從易錯 15 題開始
@@ -75,9 +84,17 @@ function Home() {
 
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat label="做過" value={String(seen)} hint={`/ ${TEXT_BANK_TOTAL}`} />
-        <Stat label="正確率" value={attempts ? `${accuracy}%` : "—"} hint={attempts ? `${attempts} 次作答` : "還沒開始"} />
-        <Stat label="待複習" value={String(review)} hint="錯比對多的題" />
-        <Stat label="最佳正確率" value={exams.length ? `${best}%` : "—"} hint={exams.length ? "文字題練習" : "尚未練習"} />
+        <Stat
+          label="正確率"
+          value={attempts ? `${accuracy}%` : "—"}
+          hint={attempts ? `${attempts} 次作答` : "還沒開始"}
+        />
+        <Stat label="待複習" value={String(review)} hint="最近一次答錯" />
+        <Stat
+          label="最佳正確率"
+          value={exams.length ? `${best}%` : "—"}
+          hint={exams.length ? "文字題練習" : "尚未練習"}
+        />
       </section>
 
       {hardSeen.attempts > 0 && (
@@ -92,7 +109,7 @@ function Home() {
           {ARCHES.map((arch) => {
             const list = questionsInArch(arch.id);
             const done = list.filter((q) => (stats[q.id]?.seen ?? 0) > 0).length;
-            const cats = groups.filter((g) => g.arch === arch.id);
+            const topics = groups.filter((g) => g.arch === arch.id);
             return (
               <li key={arch.id} className="rounded-xl bg-surface p-4 ring-1 ring-line sm:p-5">
                 <div className="flex items-start justify-between gap-3">
@@ -117,20 +134,20 @@ function Home() {
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Link
                     to="/practice"
-                    search={{ ...searchEmpty, mode: "arch", arch: arch.id, n: 20 }}
+                    search={practiceSearch({ mode: "arch", arch: arch.id, n: 20 })}
                     className="inline-flex min-h-10 items-center rounded-lg bg-good-soft px-3 text-sm font-medium text-primary no-underline"
                   >
                     抽 20 題
                   </Link>
-                  {cats.map((cat) => (
+                  {topics.map((topic) => (
                     <Link
-                      key={cat.name}
+                      key={topic.name}
                       to="/practice"
-                      search={{ ...searchEmpty, mode: "category", cat: cat.name, n: 15 }}
+                      search={practiceSearch({ mode: "topic", topic: topic.name, n: 15 })}
                       className="inline-flex min-h-10 items-center rounded-lg bg-paper px-3 text-xs text-ink no-underline"
                     >
-                      {cat.name}
-                      <span className="ml-1 tabular-nums text-faint">{cat.count}</span>
+                      {topicLabel(topic.name)}
+                      <span className="ml-1 tabular-nums text-faint">{topic.count}</span>
                     </Link>
                   ))}
                 </div>
@@ -143,27 +160,31 @@ function Home() {
       <section className="grid gap-3 sm:grid-cols-2">
         <Tool
           to="/practice"
-          search={{ ...searchEmpty, mode: "mistakes", n: 20 }}
+          search={practiceSearch({ mode: "mistakes", n: 20 })}
           title="錯題本"
-          body={review ? `${review} 題還沒訂正。訂正一次就移出。` : "答錯的題會堆在這裡。"}
+          body={review ? `${review} 題還沒訂正。答對一次就移出。` : "答錯的題會堆在這裡。"}
         />
         <Tool
           to="/practice"
-          search={{ ...searchEmpty, mode: "signs", n: 15 }}
+          search={practiceSearch({ mode: "signs", n: 15 })}
           title="圖示題"
           body="圖示題直接附上官方題庫插圖，按圖判讀。"
         />
         <Tool
           to="/practice"
-          search={{ ...searchEmpty, mode: "unseen", n: 15 }}
+          search={practiceSearch({ mode: "unseen", n: 15 })}
           title="還沒做過"
           body="只抽這台裝置沒出現過的題。"
         />
         <Tool to="/sheet" title="必背數字" body="罰鍰、距離、速度、年限。選項故意放得很近。" />
-        <Tool to="/hazard" title="危險感知影片" body="正式考試有 15 題危險感知題（30%）；808 題文字 PDF 不含此類題目。本站另提供公路局 10 支練習影片。" />
+        <Tool
+          to="/hazard"
+          title="危險感知影片"
+          body="正式考試有 15 題危險感知題（30%）；808 題文字 PDF 不含此類題目。本站另提供公路局 10 支練習影片。"
+        />
         <Tool
           to="/practice"
-          search={{ ...searchEmpty, mode: "bookmarks", n: 20 }}
+          search={practiceSearch({ mode: "bookmarks", n: 20 })}
           title="收藏"
           body="作答時按書籤，之後集中再看。"
         />
@@ -187,7 +208,7 @@ function Home() {
               <li key={q.id}>
                 <Link
                   to="/practice"
-                  search={{ ...searchEmpty, mode: "one", id: q.id, n: 1 }}
+                  search={practiceSearch({ mode: "one", id: q.id, n: 1 })}
                   className="block rounded-lg bg-surface px-3 py-3 text-sm no-underline ring-1 ring-line"
                 >
                   <span className="text-xs text-muted">題號 {q.id}</span>
@@ -202,17 +223,46 @@ function Home() {
       </section>
 
       <footer className="border-t border-line pt-4 text-xs leading-relaxed text-faint">
-        題目與答案依{BANK_NOTE}整理；此 PDF 是完整 1,050 題新制題庫中的 808 題文字題，圖示題已附上題庫原圖。法規如有更新，請以交通部法規查詢系統公告為準。進度只存在這台裝置。
+        題目與答案依{BANK_NOTE}整理；此 PDF 是完整 1,050 題新制題庫中的 808
+        題文字題，圖示題已附上題庫原圖。法規如有更新，請以交通部法規查詢系統公告為準。進度只存在這台裝置。
         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
-          <a href={BANK_SOURCE_URL} target="_blank" rel="noreferrer" className="min-h-10 text-primary underline">開啟公路局機車題庫 PDF</a>
-          <a href={MOTC_RULES_URL} target="_blank" rel="noreferrer" className="min-h-10 text-primary underline">交通部法規查詢系統</a>
-          <a href={OFFICIAL_EXAM_URL} target="_blank" rel="noreferrer" className="min-h-10 text-primary underline">監理服務網完整新制模擬考</a>
+          <a
+            href={BANK_SOURCE_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="min-h-10 text-primary underline"
+          >
+            開啟公路局機車題庫 PDF
+          </a>
+          <a
+            href={MOTC_RULES_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="min-h-10 text-primary underline"
+          >
+            交通部法規查詢系統
+          </a>
+          <a
+            href={OFFICIAL_EXAM_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="min-h-10 text-primary underline"
+          >
+            監理服務網完整新制模擬考
+          </a>
         </div>
         <div className="mt-3">
           {confirmReset ? (
             <span className="flex flex-wrap items-center gap-2">
               <span>清除這台裝置上的練習紀錄？</span>
-              <button type="button" onClick={() => { reset(); setConfirmReset(false); }} className="min-h-10 text-bad">
+              <button
+                type="button"
+                onClick={() => {
+                  reset();
+                  setConfirmReset(false);
+                }}
+                className="min-h-10 text-bad"
+              >
                 清除
               </button>
               <button type="button" onClick={() => setConfirmReset(false)} className="min-h-10">
@@ -247,19 +297,16 @@ function Tool({
   body,
 }: {
   to: "/practice" | "/sheet" | "/hazard";
-  search?: {
-    mode: "traps" | "mistakes" | "signs" | "unseen" | "bookmarks" | "arch" | "category" | "random" | "one";
-    n: number;
-    arch: string;
-    cat: string;
-    id: number;
-    seed: number;
-  };
+  search?: PracticeSearch;
   title: string;
   body: string;
 }) {
   return (
-    <Link to={to} search={search} className="rounded-xl bg-surface p-4 no-underline ring-1 ring-line">
+    <Link
+      to={to}
+      search={search}
+      className="rounded-xl bg-surface p-4 no-underline ring-1 ring-line"
+    >
       <h3 className="font-semibold">{title}</h3>
       <p className="mt-1 text-sm leading-relaxed text-muted">{body}</p>
     </Link>
