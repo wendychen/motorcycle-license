@@ -223,7 +223,7 @@ export function Session({
         {/* Practice only: the mock exam stays as plain as the real test. */}
         {!exam && (
           <div className="hidden lg:block">
-            <QuestionPhotos id={q.id} revealed={revealed} />
+            <QuestionPhotos q={q} revealed={revealed} />
           </div>
         )}
       </aside>
@@ -239,7 +239,7 @@ export function Session({
         />
         {!exam && (
           <div className="order-last lg:hidden">
-            <QuestionPhotos id={q.id} revealed={revealed} />
+            <QuestionPhotos q={q} revealed={revealed} />
           </div>
         )}
 

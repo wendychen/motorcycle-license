@@ -1,13 +1,14 @@
 import { Lightbulb, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { QUESTION_PHOTOS, type QuestionPhoto } from "@/data/question-photos";
+import { photosFor, type QuestionPhoto } from "@/data/question-photos";
+import type { Question } from "@/lib/types";
 import { useLocale, useT } from "@/i18n";
 
 /** Reference photos for a question; tips appear once it has been answered. */
-export function QuestionPhotos({ id, revealed }: { id: number; revealed: boolean }) {
+export function QuestionPhotos({ q, revealed }: { q: Question; revealed: boolean }) {
   const t = useT();
   const locale = useLocale();
-  const photos = QUESTION_PHOTOS[id];
+  const photos = photosFor(q);
   const [open, setOpen] = useState<QuestionPhoto | null>(null);
   if (!photos?.length) return null;
 

@@ -145,7 +145,96 @@ const PHOTOS = {
       source: `${COMMONS}TW-Art191-1994.png`,
     },
   },
+  yellowPlate: {
+    src: "/photos/plate-yellow.jpg",
+    caption: {
+      "zh-TW": "黃色牌照（中間這台）：250cc 以上、未滿 550cc 的大型重型機車。",
+      en: "Yellow plate (middle bike): a large heavy motorcycle of 250 cc to under 550 cc.",
+    },
+    credit: {
+      author: "The Nature Box",
+      license: "CC0",
+      source: `${COMMONS}Motorbike_with_yellow_plate_in_Taiwan_2026_03_26_091416.jpg`,
+    },
+  },
+  redPlate: {
+    src: "/photos/plate-red.jpg",
+    caption: {
+      "zh-TW": "紅色牌照：550cc 以上的大型重型機車。",
+      en: "Red plate: a large heavy motorcycle of 550 cc or more.",
+    },
+    credit: {
+      author: "The Nature Box",
+      license: "CC0",
+      source: `${COMMONS}Motorbike_with_red_plate_in_Taiwan_2026_03_26_091213.jpg`,
+    },
+  },
+  accident: {
+    src: "/photos/accident-taichung.jpg",
+    caption: {
+      "zh-TW": "台中大里的事故現場：車輛停在路中、周圍放了三角錐。",
+      en: "A crash scene in Dali, Taichung, with cones placed around the vehicles.",
+    },
+    credit: {
+      author: "Saimmx",
+      license: "CC0",
+      source: `${COMMONS}20250123_174548_Car_accident_from_West_in_Dali,_Taichung.jpg`,
+    },
+  },
+  slowLaneSign: {
+    src: "/photos/sign-slow-vehicle-lane.jpg",
+    contain: true,
+    caption: {
+      "zh-TW": "「慢車道」標誌：機車與自行車專用，速限 40 公里。",
+      en: "A \u201cslow vehicle lane\u201d sign: motorcycles and bicycles only, limit 40 km/h.",
+    },
+    credit: {
+      author: "洗咧哈囉",
+      license: "CC0",
+      source: `${COMMONS}Taiwan_Road_Sign_R24_and_L5-_Bicycles_and_Motorcycles_Only,_Maximum_Speed_40_km.jpg`,
+    },
+  },
 } satisfies Record<string, QuestionPhoto>;
+
+/** Same photo without its question-specific tip (keyword matches use captions only). */
+const plain = (p: QuestionPhoto): QuestionPhoto => ({ ...p, tip: undefined });
+
+/**
+ * Keyword photos: any question whose (Chinese) text mentions the keyword gets the photo, so a
+ * handful of photos covers many questions. Captions describe the term and never the answer.
+ */
+export const KEYWORD_PHOTOS: { match: RegExp; photos: QuestionPhoto[] }[] = [
+  { match: /聯結車/, photos: [plain(PHOTOS.articulatedTruck)] },
+  {
+    match: /大型車|大貨車|大客車|內輪差/,
+    photos: [plain(PHOTOS.largeTruck), plain(PHOTOS.scootersAndTruck)],
+  },
+  {
+    match: /兩段式?左轉|待轉/,
+    photos: [plain(PHOTOS.twoStageSign), plain(PHOTOS.waitingAreaDiagram)],
+  },
+  { match: /停等區/, photos: [plain(PHOTOS.scooterBoxes)] },
+  { match: /大型重型機車|紅色牌照|黃色牌照/, photos: [PHOTOS.yellowPlate, PHOTOS.redPlate] },
+  { match: /事故|肇事|車禍/, photos: [PHOTOS.accident] },
+  { match: /慢車道|機慢車道/, photos: [PHOTOS.slowLaneSign] },
+];
+
+const MAX_PHOTOS = 3;
+
+/** Photos for a question: its own hand-picked ones first, then keyword matches (max 3). */
+export function photosFor(q: {
+  id: number;
+  stem: string;
+  options: readonly string[];
+}): QuestionPhoto[] {
+  const out = [...(QUESTION_PHOTOS[q.id] ?? [])];
+  const text = `${q.stem} ${q.options.join(" ")}`;
+  for (const { match, photos } of KEYWORD_PHOTOS) {
+    if (!match.test(text)) continue;
+    for (const p of photos) if (!out.some((o) => o.src === p.src)) out.push(p);
+  }
+  return out.slice(0, MAX_PHOTOS);
+}
 
 /** Question number → photos. A first set of examples; more to come. */
 export const QUESTION_PHOTOS: Record<number, QuestionPhoto[]> = {
