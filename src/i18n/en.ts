@@ -13,7 +13,13 @@ const en: Messages = {
   shell: {
     appName: "Motorcycle License Quiz",
     edition: "Official question bank · 115.1",
-    nav: { home: "Home", scenes: "Scenes", traps: "Tricky", exam: "Mock exam", sheet: "Numbers" },
+    nav: {
+      hub: "Study hub",
+      scenes: "Scenes",
+      traps: "Tricky",
+      exam: "Mock exam",
+      sheet: "Numbers",
+    },
     navMain: "Main",
     navMobile: "Navigation",
     language: "Language",
@@ -78,6 +84,13 @@ const en: Messages = {
       "808 text questions, from tricky ones to exam-style practice, step by step until you're ready. The real test is 50 questions in 30 minutes; 85 passes.",
     ctaTraps: "Start with 15 tricky questions",
     ctaExam: "Mock exam",
+    hero: {
+      scenesLabel: "Road scenes",
+      dragHint: "Drag to look around",
+      practiceScene: (n) => `Practise this scene · ${plural(n, "question")}`,
+      viewOnMap: "Open the scene map",
+      sceneAlt: (name) => `3D road scene: ${name}`,
+    },
     stats: {
       seen: "Seen",
       accuracy: "Accuracy",
@@ -130,6 +143,21 @@ const en: Messages = {
       cancel: "Cancel",
       button: "Clear practice history",
     },
+  },
+  hub: {
+    title: "Study hub",
+  },
+  menu: {
+    open: "Menu",
+    close: "Close menu",
+    practice: "Practice",
+    reference: "Reference",
+    progress: "My progress",
+  },
+  landing: {
+    tagline: "Ride into every question",
+    exam: "Mock exam",
+    spots: (n) => plural(n, "spot"),
   },
   practice: {
     titles: {
@@ -192,11 +220,67 @@ const en: Messages = {
     viewPdf: (id) => `View question ${id} in the official PDF`,
     options: "Options",
     correct: "Correct",
-    wrong: "Worth remembering",
-    hardTag: "Tricky",
+    incorrect: "Incorrect",
     memo: "My notes",
     memoHelp: "Saved automatically on this device",
     memoPlaceholder: "Note the key point or what's easy to mix up…",
+  },
+  plan: {
+    title: "Study plan",
+    intro:
+      "Add your dates, pick a daily pace, and see when you'll get through the bank once, twice and three times.",
+    sentence: [
+      "Your driving school class runs from ",
+      " to ",
+      ". Your written exam is on ",
+      ", and your skill test is on ",
+      ".",
+    ],
+    dateLabels: {
+      classStart: "Class start date",
+      classEnd: "Class end date",
+      writtenExam: "Written exam date",
+      skillExam: "Skill test date",
+    },
+    countdown: (label, days) =>
+      days > 0
+        ? `${label} in ${plural(days, "day")}`
+        : days === 0
+          ? `${label} today`
+          : `${label} has passed`,
+    written: "Written exam",
+    skill: "Skill test",
+    writtenShort: "Written",
+    skillShort: "Skill",
+    paceTitle: "Daily practice",
+    pace: (n) => `${n} questions a day`,
+    roundsTitle: "Three rounds",
+    roundsNote: (bank) => `One round = ${bank} answers (answering a question again counts).`,
+    roundLabel: (n) => `Round ${n}`,
+    roundDone: "Done",
+    finishOn: (date, days) =>
+      days === 0 ? `Finishes today (${date})` : `Finishes ${date}, in ${plural(days, "day")}`,
+    beforeExam: "Before the written exam",
+    afterExam: "After the written exam",
+    suggest: (rounds, n) =>
+      `To finish ${rounds} rounds the day before your written exam, practise ${n} a day.`,
+    suggestTooMany: (n) =>
+      `Three rounds before the exam would take ${n} a day, over the limit. Aim for two rounds instead:`,
+    use: (n) => `Use ${n} a day`,
+    noExam: "Add your written exam date to see a suggested daily pace.",
+    chart: {
+      title: "Questions answered",
+      actual: "Actual",
+      planned: "Plan",
+      classPeriod: "Class period",
+      aria: "Cumulative answers: the solid line is what you've done, the dashed line is the plan at your current pace, and horizontal lines mark the three rounds.",
+    },
+  },
+  photos: {
+    title: "See it on the road",
+    enlarge: "Enlarge photo",
+    close: "Close",
+    credit: (author, license) => `Photo: ${author} (${license})`,
   },
   result: {
     examEyebrow: "Mock exam result",

@@ -1,14 +1,15 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { useEffect } from "react";
-import { Hash, House, Map as MapIcon, Timer, TriangleAlert } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Hash, LayoutGrid, Map as MapIcon, Menu, Timer, TriangleAlert } from "lucide-react";
 import { LanguageMenu } from "@/components/language-menu";
+import { SiteMenu } from "@/components/site-menu";
 import { useT } from "@/i18n";
 import { practiceSearch } from "@/lib/bank";
 import { cn } from "@/lib/cn";
 import { loadProgress } from "@/lib/progress";
 
 const NAV = [
-  { to: "/", key: "home", icon: House, match: (path: string) => path === "/" },
+  { to: "/hub", key: "hub", icon: LayoutGrid, match: (path: string) => path.startsWith("/hub") },
   {
     to: "/scenes",
     key: "scenes",
@@ -30,12 +31,17 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const t = useT();
   const path = useRouterState({ select: (s) => s.location.pathname });
 
+  const [menuOpen, setMenuOpen] = useState(false);
+
   useEffect(loadProgress, []);
+
+  // The landing page is a full-screen 3D scene with its own floating controls.
+  if (path === "/") return <>{children}</>;
 
   return (
     <div className="min-h-dvh bg-bg text-ink">
       <header className="sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-3xl items-center justify-between gap-2 px-4">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-4 md:px-6 lg:px-8">
           <Link to="/" className="flex min-h-11 min-w-0 items-center gap-2 no-underline">
             <span
               aria-hidden="true"
@@ -51,7 +57,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </span>
           </Link>
           <div className="flex items-center gap-1">
-            <nav aria-label={t.shell.navMain} className="hidden items-center gap-1 sm:flex">
+            <nav aria-label={t.shell.navMain} className="hidden items-center gap-1 lg:flex">
               {NAV.map((item) => {
                 const on = item.match(path);
                 const Icon = item.icon;
@@ -73,13 +79,25 @@ export function Shell({ children }: { children: React.ReactNode }) {
               })}
             </nav>
             <LanguageMenu />
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              aria-label={t.menu.open}
+              aria-haspopup="dialog"
+              className="grid size-11 place-items-center rounded-lg text-muted hover:bg-paper hover:text-ink"
+            >
+              <Menu className="size-5" strokeWidth={1.75} aria-hidden="true" />
+            </button>
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-3xl px-4 py-6 pb-24 sm:pb-10">{children}</main>
+      <SiteMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
+      <main className="mx-auto w-full max-w-7xl px-4 py-6 pb-28 md:px-6 lg:px-8 lg:pb-12">
+        {children}
+      </main>
       <nav
         aria-label={t.shell.navMobile}
-        className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 backdrop-blur sm:hidden"
+        className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 backdrop-blur lg:hidden"
       >
         <ul className="grid grid-cols-5 pb-[env(safe-area-inset-bottom)]">
           {NAV.map((item) => {

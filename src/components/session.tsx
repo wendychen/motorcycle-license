@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useReducer, useRef, useState } from "react";
 import { QuestionCard } from "@/components/question-card";
+import { QuestionPhotos } from "@/components/question-photos";
 import { SessionResult } from "@/components/session-result";
 import { useT } from "@/i18n";
 import { EXAM_SECONDS } from "@/lib/bank";
@@ -138,132 +139,167 @@ export function Session({
   const answered = questions.length - unanswered(state);
   const last = state.index === questions.length - 1;
 
+  // Wide screens: question on the left, timer/progress and the exam question grid in a sticky
+  // sidebar. Phones and tablets stack the sidebar above the question.
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-end justify-between gap-3">
-        <div>
-          <p className="text-xs font-medium text-primary">{title}</p>
-          <h1 className="text-lg font-semibold">{subtitle}</h1>
-        </div>
-        {exam ? (
-          <p
-            className={cn(
-              "font-display text-2xl font-semibold tabular-nums",
-              left < 60 ? "text-bad" : left < 300 ? "text-amber" : "text-ink",
-            )}
-            role="timer"
-            aria-label={t.session.timeLeft(Math.floor(left / 60), left % 60)}
-          >
-            {pad(Math.floor(left / 60))}:{pad(left % 60)}
-          </p>
-        ) : (
-          <p className="text-sm tabular-nums text-muted">
-            {state.index + 1} / {questions.length}
-          </p>
-        )}
-      </div>
-
-      {exam && (
-        <nav
-          className="grid grid-cols-7 gap-1.5 sm:grid-cols-10"
-          aria-label={t.session.questionNav}
-        >
-          {questions.map((item, i) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => dispatch({ type: "goto", index: i })}
-              aria-current={i === state.index ? "step" : undefined}
-              aria-label={t.session.navItem(i + 1, !!state.picks[item.id], !!state.flags[item.id])}
+    <div className="mx-auto grid max-w-5xl gap-4 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start lg:gap-8">
+      <aside className="flex flex-col gap-4 lg:sticky lg:top-20 lg:order-2">
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <p className="text-xs font-medium text-primary">{title}</p>
+            <h1 className="text-lg font-semibold">{subtitle}</h1>
+          </div>
+          {exam ? (
+            <p
               className={cn(
-                "relative h-9 rounded-md text-sm tabular-nums",
-                i === state.index && "ring-2 ring-primary",
-                state.picks[item.id] ? "bg-primary text-surface" : "bg-paper text-ink",
+                "font-display text-2xl font-semibold tabular-nums",
+                left < 60 ? "text-bad" : left < 300 ? "text-amber" : "text-ink",
               )}
+              role="timer"
+              aria-label={t.session.timeLeft(Math.floor(left / 60), left % 60)}
             >
-              {i + 1}
-              {state.flags[item.id] && (
-                <span className="absolute right-0.5 top-0.5 size-1.5 rounded-full bg-amber" />
-              )}
-            </button>
-          ))}
-        </nav>
-      )}
+              {pad(Math.floor(left / 60))}:{pad(left % 60)}
+            </p>
+          ) : (
+            <p className="text-sm tabular-nums text-muted">
+              {state.index + 1} / {questions.length}
+            </p>
+          )}
+        </div>
 
-      <QuestionCard
-        key={q.id}
-        q={q}
-        pick={pick}
-        revealed={revealed}
-        flagged={!!state.flags[q.id]}
-        onChoose={choose}
-        onToggleFlag={exam ? () => dispatch({ type: "toggleFlag" }) : undefined}
-      />
-
-      <div className="flex items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={() => dispatch({ type: "step", delta: -1 })}
-          disabled={state.index === 0}
-          className="inline-flex min-h-11 items-center gap-1 rounded-lg px-3 text-sm text-muted disabled:opacity-40"
-        >
-          <ChevronLeft className="size-4" aria-hidden="true" />
-          {t.session.prev}
-        </button>
-        {exam ? (
-          <button
-            type="button"
-            onClick={() => dispatch({ type: "submit", now: Date.now() })}
-            className="inline-flex min-h-11 items-center rounded-lg bg-ink px-4 text-sm font-medium text-surface"
+        {!exam && (
+          <div
+            className="h-1.5 overflow-hidden rounded-full bg-paper"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={questions.length}
+            aria-valuenow={state.index + 1}
           >
-            {t.session.submit(answered, questions.length)}
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={() =>
-              last
-                ? dispatch({ type: "finish", now: Date.now() })
-                : dispatch({ type: "step", delta: 1 })
-            }
-            disabled={!revealed}
-            className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-primary px-4 text-sm font-medium text-surface disabled:opacity-40"
-          >
-            {last ? t.session.finish : t.session.next}
-            {!last && <ChevronRight className="size-4" aria-hidden="true" />}
-          </button>
+            <div
+              className="h-full bg-primary transition-[width]"
+              style={{ width: `${((state.index + 1) / questions.length) * 100}%` }}
+            />
+          </div>
         )}
-      </div>
 
-      <p className="hidden text-center text-xs text-faint sm:block">{t.session.keyboardHint}</p>
+        {exam && (
+          <nav
+            className="grid grid-cols-7 gap-1.5 sm:grid-cols-10 lg:grid-cols-7"
+            aria-label={t.session.questionNav}
+          >
+            {questions.map((item, i) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => dispatch({ type: "goto", index: i })}
+                aria-current={i === state.index ? "step" : undefined}
+                aria-label={t.session.navItem(
+                  i + 1,
+                  !!state.picks[item.id],
+                  !!state.flags[item.id],
+                )}
+                className={cn(
+                  "relative h-9 rounded-md text-sm tabular-nums",
+                  i === state.index && "ring-2 ring-primary",
+                  state.picks[item.id] ? "bg-primary text-surface" : "bg-paper text-ink",
+                )}
+              >
+                {i + 1}
+                {state.flags[item.id] && (
+                  <span className="absolute right-0.5 top-0.5 size-1.5 rounded-full bg-amber" />
+                )}
+              </button>
+            ))}
+          </nav>
+        )}
 
-      {state.phase === "confirm" && (
-        <div
-          className="rounded-xl bg-amber-soft p-4 ring-1 ring-amber"
-          role="alertdialog"
-          aria-label={t.session.confirmLabel}
-        >
-          <p className="text-sm font-medium">
-            {t.session.unansweredWarn(questions.length - answered)}
-          </p>
-          <div className="mt-3 flex gap-2">
+        <p className="hidden text-xs text-faint lg:block">{t.session.keyboardHint}</p>
+        {/* Practice only: the mock exam stays as plain as the real test. */}
+        {!exam && (
+          <div className="hidden lg:block">
+            <QuestionPhotos id={q.id} revealed={revealed} />
+          </div>
+        )}
+      </aside>
+      <div className="flex min-w-0 flex-col gap-4 lg:order-1">
+        <QuestionCard
+          key={q.id}
+          q={q}
+          pick={pick}
+          revealed={revealed}
+          flagged={!!state.flags[q.id]}
+          onChoose={choose}
+          onToggleFlag={exam ? () => dispatch({ type: "toggleFlag" }) : undefined}
+        />
+        {!exam && (
+          <div className="order-last lg:hidden">
+            <QuestionPhotos id={q.id} revealed={revealed} />
+          </div>
+        )}
+
+        <div className="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => dispatch({ type: "step", delta: -1 })}
+            disabled={state.index === 0}
+            className="inline-flex min-h-11 items-center gap-1 rounded-lg px-3 text-sm text-muted disabled:opacity-40"
+          >
+            <ChevronLeft className="size-4" aria-hidden="true" />
+            {t.session.prev}
+          </button>
+          {exam ? (
             <button
               type="button"
-              onClick={() => dispatch({ type: "finish", now: Date.now() })}
+              onClick={() => dispatch({ type: "submit", now: Date.now() })}
               className="inline-flex min-h-11 items-center rounded-lg bg-ink px-4 text-sm font-medium text-surface"
             >
-              {t.session.submitAnyway}
+              {t.session.submit(answered, questions.length)}
             </button>
+          ) : (
             <button
               type="button"
-              onClick={() => dispatch({ type: "cancelSubmit" })}
-              className="inline-flex min-h-11 items-center rounded-lg px-4 text-sm"
+              onClick={() =>
+                last
+                  ? dispatch({ type: "finish", now: Date.now() })
+                  : dispatch({ type: "step", delta: 1 })
+              }
+              disabled={!revealed}
+              className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-primary px-4 text-sm font-medium text-surface disabled:opacity-40"
             >
-              {t.session.keepGoing}
+              {last ? t.session.finish : t.session.next}
+              {!last && <ChevronRight className="size-4" aria-hidden="true" />}
             </button>
-          </div>
+          )}
         </div>
-      )}
+
+        {state.phase === "confirm" && (
+          <div
+            className="rounded-xl bg-amber-soft p-4 ring-1 ring-amber"
+            role="alertdialog"
+            aria-label={t.session.confirmLabel}
+          >
+            <p className="text-sm font-medium">
+              {t.session.unansweredWarn(questions.length - answered)}
+            </p>
+            <div className="mt-3 flex gap-2">
+              <button
+                type="button"
+                onClick={() => dispatch({ type: "finish", now: Date.now() })}
+                className="inline-flex min-h-11 items-center rounded-lg bg-ink px-4 text-sm font-medium text-surface"
+              >
+                {t.session.submitAnyway}
+              </button>
+              <button
+                type="button"
+                onClick={() => dispatch({ type: "cancelSubmit" })}
+                className="inline-flex min-h-11 items-center rounded-lg px-4 text-sm"
+              >
+                {t.session.keepGoing}
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

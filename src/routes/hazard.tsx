@@ -9,12 +9,12 @@ export const Route = createFileRoute("/hazard")({
 function HazardPage() {
   const t = useT();
   return (
-    <div className="flex flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
       <header>
         <h1 className="text-2xl font-semibold">{t.hazard.title}</h1>
-        <p className="mt-2 text-sm leading-relaxed text-muted">{t.hazard.intro}</p>
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">{t.hazard.intro}</p>
       </header>
-      <ol className="grid gap-4">
+      <ol className="grid gap-4 md:grid-cols-2">
         {HAZARD_VIDEOS.map((src, i) => (
           <li key={src} className="rounded-xl bg-surface p-4 ring-1 ring-line">
             <p className="text-sm font-semibold">{t.hazard.video(i + 1)}</p>

@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { DEFAULT_PLAN, localToday, type StudyPlan } from "@/lib/plan";
 import type { ExamRec, Stat } from "@/lib/types";
 
 type State = {
@@ -8,6 +9,10 @@ type State = {
   bookmarks: Record<number, true>;
   memos: Record<number, string>;
   exams: ExamRec[];
+  /** Answers per local calendar day ("YYYY-MM-DD"), for the study-plan chart. */
+  daily: Record<string, number>;
+  plan: StudyPlan;
+  setPlan: (patch: Partial<StudyPlan>) => void;
   record: (id: number, ok: boolean) => void;
   toggleBookmark: (id: number) => void;
   setMemo: (id: number, memo: string) => void;
@@ -37,7 +42,17 @@ export const useProgress = create<State>()(
       bookmarks: {},
       memos: {},
       exams: [],
-      record: (id, ok) => set((s) => ({ stats: { ...s.stats, [id]: nextStat(s.stats[id], ok) } })),
+      daily: {},
+      plan: DEFAULT_PLAN,
+      setPlan: (patch) => set((s) => ({ plan: { ...s.plan, ...patch } })),
+      record: (id, ok) =>
+        set((s) => {
+          const day = localToday();
+          return {
+            stats: { ...s.stats, [id]: nextStat(s.stats[id], ok) },
+            daily: { ...s.daily, [day]: (s.daily[day] ?? 0) + 1 },
+          };
+        }),
       toggleBookmark: (id) =>
         set((s) => {
           const bookmarks = { ...s.bookmarks };
@@ -53,21 +68,29 @@ export const useProgress = create<State>()(
           return { memos };
         }),
       addExam: (exam) => set((s) => ({ exams: [exam, ...s.exams].slice(0, 12) })),
-      reset: () => set({ stats: {}, bookmarks: {}, memos: {}, exams: [] }),
+      // The plan (dates, pace) is a setting, not practice history, so it survives a reset.
+      reset: () => set({ stats: {}, bookmarks: {}, memos: {}, exams: [], daily: {} }),
     }),
     {
       name: "motorcycle-license-1151-v1",
-      version: 1,
+      version: 2,
       // Progress lives in localStorage, so the server renders an empty store and the
       // client loads it after hydration (see useProgressHydrated).
       skipHydration: true,
       migrate: (persisted, version) => {
-        const state = persisted as Pick<State, "stats" | "bookmarks" | "memos" | "exams">;
+        const state = persisted as Pick<
+          State,
+          "stats" | "bookmarks" | "memos" | "exams" | "daily" | "plan"
+        >;
         if (version < 1 && state?.stats) {
           // v0 had no streak. Treat "more wrong than right" as "last answer wrong".
           for (const stat of Object.values(state.stats)) {
             stat.streak = stat.wrong > stat.right ? 0 : 1;
           }
+        }
+        if (version < 2 && state) {
+          state.daily ??= {};
+          state.plan ??= DEFAULT_PLAN;
         }
         return state as State;
       },

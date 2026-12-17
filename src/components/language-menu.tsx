@@ -9,7 +9,8 @@ const NAMES: Record<Locale, { label: string; short: string }> = {
   en: { label: "English", short: "EN" },
 };
 
-export function LanguageMenu() {
+/** `tone="dark"` styles it for use over the full-screen 3D scene. */
+export function LanguageMenu({ tone = "light" }: { tone?: "light" | "dark" }) {
   const t = useT();
   const locale = useLocale();
   const setLocale = useSetLocale();
@@ -59,7 +60,12 @@ export function LanguageMenu() {
         aria-controls={menuId}
         aria-label={`${t.shell.language}: ${NAMES[locale].label}`}
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-sm text-muted hover:bg-paper hover:text-ink"
+        className={cn(
+          "inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-sm",
+          tone === "dark"
+            ? "text-surface/90 hover:bg-surface/15 hover:text-surface"
+            : "text-muted hover:bg-paper hover:text-ink",
+        )}
       >
         <Languages className="size-4" strokeWidth={1.75} aria-hidden="true" />
         <span className="font-medium">{NAMES[locale].short}</span>

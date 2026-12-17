@@ -10,7 +10,7 @@ const zhTW = {
   shell: {
     appName: "機車筆試練習",
     edition: "公路局題庫 · 115.1 版",
-    nav: { home: "首頁", scenes: "情境", traps: "易錯", exam: "模擬考", sheet: "數字" },
+    nav: { hub: "學習中心", scenes: "情境", traps: "易錯", exam: "模擬考", sheet: "數字" },
     navMain: "主要",
     navMobile: "行動",
     language: "語言",
@@ -53,6 +53,13 @@ const zhTW = {
       "808 題文字題，從易錯題到正式配比模擬，一步步把考照準備好。正式筆試 50 題、30 分鐘，85 分及格。",
     ctaTraps: "從易錯 15 題開始",
     ctaExam: "文字題模擬考",
+    hero: {
+      scenesLabel: "道路情境",
+      dragHint: "拖曳畫面可環顧四周",
+      practiceScene: (n: number) => `練這個情境 ${n} 題`,
+      viewOnMap: "看情境地圖",
+      sceneAlt: (name: string) => `3D 道路情境：${name}`,
+    },
     stats: {
       seen: "做過",
       accuracy: "正確率",
@@ -101,6 +108,21 @@ const zhTW = {
       cancel: "取消",
       button: "清除練習紀錄",
     },
+  },
+  hub: {
+    title: "學習中心",
+  },
+  menu: {
+    open: "選單",
+    close: "關閉選單",
+    practice: "練習",
+    reference: "參考",
+    progress: "我的進度",
+  },
+  landing: {
+    tagline: "騎進每一題的現場",
+    exam: "模擬考",
+    spots: (n: number) => `${n} 個重點`,
   },
   practice: {
     titles: {
@@ -161,11 +183,57 @@ const zhTW = {
     viewPdf: (id: number) => `查看官方 PDF 原題（第 ${id} 題）`,
     options: "選項",
     correct: "答對",
-    wrong: "這題記下來",
-    hardTag: "易錯",
+    incorrect: "答錯",
     memo: "個人備忘",
     memoHelp: "自動儲存於這台裝置",
     memoPlaceholder: "記下這題的重點或容易混淆的地方…",
+  },
+  plan: {
+    title: "學習計畫",
+    intro: "填上日期、選每天練幾題，看看什麼時候能把題庫刷完一輪、兩輪、三輪。",
+    // The sentence is split around four date pickers.
+    sentence: ["你的駕訓班課程從", "到", "。筆試在", "，路考在", "。"],
+    dateLabels: {
+      classStart: "駕訓班開始日",
+      classEnd: "駕訓班結束日",
+      writtenExam: "筆試日期",
+      skillExam: "路考日期",
+    },
+    countdown: (label: string, days: number) =>
+      days > 0 ? `距離${label} ${days} 天` : days === 0 ? `今天${label}` : `${label}已過`,
+    written: "筆試",
+    skill: "路考",
+    writtenShort: "筆試",
+    skillShort: "路考",
+    paceTitle: "每天練習",
+    pace: (n: number) => `每天 ${n} 題`,
+    roundsTitle: "三輪進度",
+    roundsNote: (bank: number) => `一輪 = 作答 ${bank} 題（重複作答也算）。`,
+    roundLabel: (n: number) => `第 ${n} 輪`,
+    roundDone: "已完成",
+    finishOn: (date: string, days: number) =>
+      days === 0 ? `今天完成（${date}）` : `${date} 完成，還有 ${days} 天`,
+    beforeExam: "筆試前完成",
+    afterExam: "趕不上筆試",
+    suggest: (rounds: number, n: number) => `要在筆試前一天完成 ${rounds} 輪，每天要練 ${n} 題。`,
+    suggestTooMany: (n: number) =>
+      `要在筆試前完成 3 輪需要每天 ${n} 題，超過上限。先以 2 輪為目標：`,
+    use: (n: number) => `改成每天 ${n} 題`,
+    noExam: "填上筆試日期，就能看到每天建議練幾題。",
+    chart: {
+      title: "累積作答題數",
+      actual: "實際",
+      planned: "計畫",
+      classPeriod: "駕訓班期間",
+      aria: "累積作答題數圖：實線是實際作答，虛線是依目前速度的計畫，橫線標示三輪的目標。",
+    },
+  },
+  photos: {
+    title: "實際長什麼樣",
+    enlarge: "放大照片",
+    close: "關閉",
+    credit: (author: string, license: string) =>
+      `攝影：${author}（${license === "CC0" ? "CC0" : "公有領域"}）`,
   },
   result: {
     examEyebrow: "文字題練習結果",

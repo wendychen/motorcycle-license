@@ -12,7 +12,9 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ExamRouteImport } from './routes/exam'
 import { Route as HazardRouteImport } from './routes/hazard'
+import { Route as HubRouteImport } from './routes/hub'
 import { Route as PracticeRouteImport } from './routes/practice'
+import { Route as SceneShotRouteImport } from './routes/scene-shot'
 import { Route as ScenesRouteImport } from './routes/scenes'
 import { Route as SheetRouteImport } from './routes/sheet'
 
@@ -31,9 +33,19 @@ const HazardRoute = HazardRouteImport.update({
   path: '/hazard',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HubRoute = HubRouteImport.update({
+  id: '/hub',
+  path: '/hub',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PracticeRoute = PracticeRouteImport.update({
   id: '/practice',
   path: '/practice',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SceneShotRoute = SceneShotRouteImport.update({
+  id: '/scene-shot',
+  path: '/scene-shot',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ScenesRoute = ScenesRouteImport.update({
@@ -51,7 +63,9 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/exam': typeof ExamRoute
   '/hazard': typeof HazardRoute
+  '/hub': typeof HubRoute
   '/practice': typeof PracticeRoute
+  '/scene-shot': typeof SceneShotRoute
   '/scenes': typeof ScenesRoute
   '/sheet': typeof SheetRoute
 }
@@ -59,7 +73,9 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/exam': typeof ExamRoute
   '/hazard': typeof HazardRoute
+  '/hub': typeof HubRoute
   '/practice': typeof PracticeRoute
+  '/scene-shot': typeof SceneShotRoute
   '/scenes': typeof ScenesRoute
   '/sheet': typeof SheetRoute
 }
@@ -68,24 +84,52 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/exam': typeof ExamRoute
   '/hazard': typeof HazardRoute
+  '/hub': typeof HubRoute
   '/practice': typeof PracticeRoute
+  '/scene-shot': typeof SceneShotRoute
   '/scenes': typeof ScenesRoute
   '/sheet': typeof SheetRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/exam' | '/hazard' | '/practice' | '/scenes' | '/sheet'
+  fullPaths:
+    | '/'
+    | '/exam'
+    | '/hazard'
+    | '/hub'
+    | '/practice'
+    | '/scene-shot'
+    | '/scenes'
+    | '/sheet'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/exam' | '/hazard' | '/practice' | '/scenes' | '/sheet'
+  to:
+    | '/'
+    | '/exam'
+    | '/hazard'
+    | '/hub'
+    | '/practice'
+    | '/scene-shot'
+    | '/scenes'
+    | '/sheet'
   id:
-    '__root__' | '/' | '/exam' | '/hazard' | '/practice' | '/scenes' | '/sheet'
+    | '__root__'
+    | '/'
+    | '/exam'
+    | '/hazard'
+    | '/hub'
+    | '/practice'
+    | '/scene-shot'
+    | '/scenes'
+    | '/sheet'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ExamRoute: typeof ExamRoute
   HazardRoute: typeof HazardRoute
+  HubRoute: typeof HubRoute
   PracticeRoute: typeof PracticeRoute
+  SceneShotRoute: typeof SceneShotRoute
   ScenesRoute: typeof ScenesRoute
   SheetRoute: typeof SheetRoute
 }
@@ -113,11 +157,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HazardRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/hub': {
+      id: '/hub'
+      path: '/hub'
+      fullPath: '/hub'
+      preLoaderRoute: typeof HubRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/practice': {
       id: '/practice'
       path: '/practice'
       fullPath: '/practice'
       preLoaderRoute: typeof PracticeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/scene-shot': {
+      id: '/scene-shot'
+      path: '/scene-shot'
+      fullPath: '/scene-shot'
+      preLoaderRoute: typeof SceneShotRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/scenes': {
@@ -141,7 +199,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ExamRoute: ExamRoute,
   HazardRoute: HazardRoute,
+  HubRoute: HubRoute,
   PracticeRoute: PracticeRoute,
+  SceneShotRoute: SceneShotRoute,
   ScenesRoute: ScenesRoute,
   SheetRoute: SheetRoute,
 }
