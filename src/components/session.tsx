@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useReducer, useRef, useState } from "react";
 import { QuestionCard } from "@/components/question-card";
 import { SessionResult } from "@/components/session-result";
+import { useT } from "@/i18n";
 import { EXAM_SECONDS } from "@/lib/bank";
 import { cn } from "@/lib/cn";
 import { useProgress } from "@/lib/progress";
@@ -35,6 +36,7 @@ export function Session({
   subtitle: string;
   onRetake?: () => void;
 }) {
+  const t = useT();
   const exam = mode === "exam";
   const record = useProgress((s) => s.record);
   const addExam = useProgress((s) => s.addExam);
@@ -150,7 +152,7 @@ export function Session({
               left < 60 ? "text-bad" : left < 300 ? "text-amber" : "text-ink",
             )}
             role="timer"
-            aria-label={`剩餘 ${Math.floor(left / 60)} 分 ${left % 60} 秒`}
+            aria-label={t.session.timeLeft(Math.floor(left / 60), left % 60)}
           >
             {pad(Math.floor(left / 60))}:{pad(left % 60)}
           </p>
@@ -162,14 +164,17 @@ export function Session({
       </div>
 
       {exam && (
-        <nav className="grid grid-cols-7 gap-1.5 sm:grid-cols-10" aria-label="題號">
+        <nav
+          className="grid grid-cols-7 gap-1.5 sm:grid-cols-10"
+          aria-label={t.session.questionNav}
+        >
           {questions.map((item, i) => (
             <button
               key={item.id}
               type="button"
               onClick={() => dispatch({ type: "goto", index: i })}
               aria-current={i === state.index ? "step" : undefined}
-              aria-label={`第 ${i + 1} 題${state.picks[item.id] ? "，已作答" : ""}${state.flags[item.id] ? "，已標記" : ""}`}
+              aria-label={t.session.navItem(i + 1, !!state.picks[item.id], !!state.flags[item.id])}
               className={cn(
                 "relative h-9 rounded-md text-sm tabular-nums",
                 i === state.index && "ring-2 ring-primary",
@@ -203,7 +208,7 @@ export function Session({
           className="inline-flex min-h-11 items-center gap-1 rounded-lg px-3 text-sm text-muted disabled:opacity-40"
         >
           <ChevronLeft className="size-4" aria-hidden="true" />
-          上一題
+          {t.session.prev}
         </button>
         {exam ? (
           <button
@@ -211,7 +216,7 @@ export function Session({
             onClick={() => dispatch({ type: "submit", now: Date.now() })}
             className="inline-flex min-h-11 items-center rounded-lg bg-ink px-4 text-sm font-medium text-surface"
           >
-            交卷 · 已答 {answered}/{questions.length}
+            {t.session.submit(answered, questions.length)}
           </button>
         ) : (
           <button
@@ -224,24 +229,22 @@ export function Session({
             disabled={!revealed}
             className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-primary px-4 text-sm font-medium text-surface disabled:opacity-40"
           >
-            {last ? "看這輪結果" : "下一題"}
+            {last ? t.session.finish : t.session.next}
             {!last && <ChevronRight className="size-4" aria-hidden="true" />}
           </button>
         )}
       </div>
 
-      <p className="hidden text-center text-xs text-faint sm:block">
-        鍵盤 1、2、3 作答，左右方向鍵換題。
-      </p>
+      <p className="hidden text-center text-xs text-faint sm:block">{t.session.keyboardHint}</p>
 
       {state.phase === "confirm" && (
         <div
           className="rounded-xl bg-amber-soft p-4 ring-1 ring-amber"
           role="alertdialog"
-          aria-label="確認交卷"
+          aria-label={t.session.confirmLabel}
         >
           <p className="text-sm font-medium">
-            還有 {questions.length - answered} 題空白。空白依錯誤計分。
+            {t.session.unansweredWarn(questions.length - answered)}
           </p>
           <div className="mt-3 flex gap-2">
             <button
@@ -249,14 +252,14 @@ export function Session({
               onClick={() => dispatch({ type: "finish", now: Date.now() })}
               className="inline-flex min-h-11 items-center rounded-lg bg-ink px-4 text-sm font-medium text-surface"
             >
-              仍要交卷
+              {t.session.submitAnyway}
             </button>
             <button
               type="button"
               onClick={() => dispatch({ type: "cancelSubmit" })}
               className="inline-flex min-h-11 items-center rounded-lg px-4 text-sm"
             >
-              回去作答
+              {t.session.keepGoing}
             </button>
           </div>
         </div>

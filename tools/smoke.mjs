@@ -26,35 +26,91 @@ const check = (ok, okMsg, failMsg) => (ok ? pass(okMsg) : fail(failMsg));
 
 const browser = await chromium.launch();
 
-async function newPage(viewport) {
-  const page = await browser.newPage({ viewport });
+const host = new URL(base).hostname;
+
+async function newPage(viewport, { locale, acceptLanguage } = {}) {
+  const context = await browser.newContext({
+    viewport,
+    ...(acceptLanguage ? { extraHTTPHeaders: { "accept-language": acceptLanguage } } : {}),
+  });
+  if (locale) await context.addCookies([{ name: "lang", value: locale, domain: host, path: "/" }]);
+  const page = await context.newPage();
   const errors = [];
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(e.message));
   return { page, errors };
 }
 
-for (const [name, viewport] of Object.entries(VIEWPORTS)) {
-  console.log(`\n${name}`);
-  for (const route of ROUTES) {
-    const { page, errors } = await newPage(viewport);
-    await page.goto(base + route, { waitUntil: "networkidle" });
-    await page.waitForTimeout(300);
-    const text = (await page.locator("main").innerText()).trim();
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - window.innerWidth,
-    );
-    const slug = route === "/" ? "home" : route.slice(1);
-    await page.screenshot({ path: `screenshots/${name}-${slug}.png`, fullPage: false });
-    if (text.length < 20) fail(`${route}: page looks blank`);
-    else if (errors.length) fail(`${route}: console errors: ${errors.join(" | ")}`);
-    else if (overflow > 1) fail(`${route}: ${overflow}px horizontal overflow`);
-    else pass(route);
-    await page.close();
+const CJK = /[\u4e00-\u9fff]/;
+
+for (const locale of ["zh-TW", "en"])
+  for (const [name, viewport] of Object.entries(VIEWPORTS)) {
+    console.log(`\n${name} · ${locale}`);
+    for (const route of ROUTES) {
+      const { page, errors } = await newPage(viewport, { locale });
+      await page.goto(base + route, { waitUntil: "networkidle" });
+      await page.waitForTimeout(300);
+      const text = (await page.locator("main").innerText()).trim();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+      const slug = route === "/" ? "home" : route.slice(1);
+      await page.screenshot({ path: `screenshots/${name}-${locale}-${slug}.png`, fullPage: false });
+      // English pages should contain no Chinese once the language menu (named in each language) is excluded.
+      const strayChinese = locale === "en" && CJK.test(text);
+      if (text.length < 20) fail(`${route}: page looks blank`);
+      else if (strayChinese)
+        fail(
+          `${route}: Chinese text on the English page: ${text.match(/.{0,20}[\u4e00-\u9fff]+.{0,20}/)?.[0]}`,
+        );
+      else if (errors.length) fail(`${route}: console errors: ${errors.join(" | ")}`);
+      else if (overflow > 1) fail(`${route}: ${overflow}px horizontal overflow`);
+      else pass(route);
+      await page.close();
+    }
   }
-}
 
 console.log("\ninteractions");
+
+// First visit follows the browser language; the language menu switches and the choice sticks.
+{
+  const { page, errors } = await newPage(VIEWPORTS.mobile, { acceptLanguage: "en-US,en;q=0.9" });
+  await page.goto(base + "/", { waitUntil: "networkidle" });
+  check(
+    (await page.getAttribute("html", "lang")) === "en",
+    "English browser gets English on first visit",
+    `first visit lang=${await page.getAttribute("html", "lang")}`,
+  );
+  await page.getByRole("button", { name: /^Language/ }).click();
+  await page.getByRole("menuitemradio", { name: "繁體中文" }).click();
+  await page.waitForFunction(() => document.documentElement.lang === "zh-Hant-TW");
+  const heading = await page.locator("h1").first().innerText();
+  await page.reload({ waitUntil: "networkidle" });
+  const afterReload = await page.getAttribute("html", "lang");
+  check(
+    CJK.test(heading) && afterReload === "zh-Hant-TW" && !errors.length,
+    "language menu switches to Chinese and remembers it",
+    `heading=${heading} lang after reload=${afterReload} ${errors.join(" ")}`,
+  );
+  await page.close();
+}
+
+// Switching language mid-practice keeps the current question and answer.
+{
+  const { page, errors } = await newPage(VIEWPORTS.desktop, { locale: "zh-TW" });
+  await page.goto(base + "/practice?mode=one&id=1&n=1", { waitUntil: "networkidle" });
+  await page.keyboard.press("2");
+  await page.getByRole("button", { name: /^語言/ }).click();
+  await page.getByRole("menuitemradio", { name: "English" }).click();
+  await page.getByText("shoulder").waitFor();
+  const kept = await page.getByText("Correct", { exact: true }).isVisible();
+  check(
+    kept && !errors.length,
+    "switching language keeps the answered question",
+    `kept=${kept} ${errors.join(" ")}`,
+  );
+  await page.close();
+}
 
 // Saved mistakes must show up on a direct load (progress used to load after questions were picked).
 {
@@ -100,7 +156,11 @@ console.log("\ninteractions");
   await page.keyboard.press("1");
   await page.waitForTimeout(700);
   const current = await page.locator('[aria-current="step"]').getAttribute("aria-label");
-  check(current?.startsWith("第 2 題"), "exam auto-advances after a choice", `exam stayed on ${current}`);
+  check(
+    current?.startsWith("第 2 題"),
+    "exam auto-advances after a choice",
+    `exam stayed on ${current}`,
+  );
   await page.close();
 }
 

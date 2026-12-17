@@ -48,6 +48,95 @@ function tidyOption(s: string): string {
   return normalizeText(s).replace(/[。．.]+$/, "");
 }
 
+/** Split a question body into stem and the three options marked (1) (2) (3). */
+function splitQuestion(
+  id: number,
+  bodyLines: string[],
+  warnings: string[],
+): { stem: string; options: [string, string, string] } | null {
+  // Option markers appear as (1), （1）, （1) or (1） in the source.
+  const body = bodyLines.join("\n").replace(/[（(]\s*([123])\s*[）)]/g, "($1)");
+  const first = body.search(/\(1\)/);
+  if (first < 0) {
+    warnings.push(`#${id}: no options found`);
+    return null;
+  }
+  const opts = body
+    .slice(first)
+    .split(/\(([123])\)/)
+    .slice(1);
+  const options: string[] = [];
+  for (let k = 0; k < opts.length; k += 2) options[Number(opts[k]) - 1] = tidyOption(opts[k + 1]);
+  if (options.length !== 3 || options.some((o) => !o)) {
+    warnings.push(`#${id}: expected 3 options, got ${JSON.stringify(options)}`);
+  }
+  // A stem of only brackets comes from source typos like "((1)…" on figure questions.
+  const stem = normalizeText(body.slice(0, first)).replace(/^[（(\s]+$/, "");
+  return { stem, options: options as [string, string, string] };
+}
+
+/** Walk lines, starting a new question at "<expected id>" followed by an answer line. */
+function eachQuestion(
+  lines: string[],
+  onQuestion: (q: { id: number; answer: 1 | 2 | 3; body: string[] }) => void,
+  /** Section headings end the current question; `apply` runs after it is emitted. */
+  heading?: { test: (line: string) => boolean; apply: (line: string) => void },
+) {
+  let expected = 1;
+  let current: { id: number; answer: 1 | 2 | 3; body: string[] } | null = null;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (heading?.test(line)) {
+      if (current) onQuestion(current);
+      current = null;
+      heading.apply(line);
+      continue;
+    }
+    // The answer usually sits on its own line, but occasionally shares it with the stem.
+    const answerLine = /^([123])(?:\s+(.*))?$/.exec(lines[i + 1] ?? "");
+    if (line === String(expected) && answerLine) {
+      if (current) onQuestion(current);
+      current = {
+        id: expected,
+        answer: Number(answerLine[1]) as 1 | 2 | 3,
+        body: answerLine[2] ? [answerLine[2]] : [],
+      };
+      expected += 1;
+      i += 1;
+      continue;
+    }
+    if (current) current.body.push(line);
+  }
+  if (current) onQuestion(current);
+}
+
+export type ParsedTranslation = Pick<ParsedQuestion, "id" | "answer" | "stem" | "options">;
+
+/** Parser for the official English edition (no sub-topic headings, one table header). */
+export function parseEnglishBank(text: string): {
+  questions: ParsedTranslation[];
+  warnings: string[];
+} {
+  const all = text.split(/\r?\n/).map((l) => l.trim());
+  const start = all.indexOf("Question Content");
+  const lines = all.slice(start + 1).filter(Boolean);
+  const warnings: string[] = [];
+  const questions: ParsedTranslation[] = [];
+  eachQuestion(lines, ({ id, answer, body }) => {
+    const parts = splitQuestion(id, body, warnings);
+    if (!parts) return;
+    // Rejoin compound words hyphenated across a line break: "non- attributable" → "non-attributable".
+    const unbreak = (t: string) => t.replace(/(\w)- (\w)/g, "$1-$2");
+    questions.push({
+      id,
+      answer,
+      stem: unbreak(parts.stem),
+      options: parts.options.map(unbreak) as [string, string, string],
+    });
+  });
+  return { questions, warnings };
+}
+
 export function parseBank(text: string): { questions: ParsedQuestion[]; warnings: string[] } {
   const rawLines = text.split(/\r?\n/).map((l) => l.trim());
   const warnings: string[] = [];
@@ -69,69 +158,30 @@ export function parseBank(text: string): { questions: ParsedQuestion[]; warnings
   const questions: ParsedQuestion[] = [];
   let arch: ParsedQuestion["arch"] | null = null;
   let topic = "";
-  let expected = 1;
   let current: { id: number; answer: 1 | 2 | 3; body: string[] } | null = null;
 
   const flush = () => {
     if (!current || !arch) return;
-    // Option markers appear as (1), （1）, （1) or (1） in the source.
-    const body = current.body.join("\n").replace(/[（(]\s*([123])\s*[）)]/g, "($1)");
-    const first = body.search(/\(1\)/);
-    if (first < 0) {
-      warnings.push(`#${current.id}: no options found`);
-      current = null;
-      return;
-    }
-    const stem = normalizeText(body.slice(0, first));
-    const opts = body
-      .slice(first)
-      .split(/\(([123])\)/)
-      .slice(1);
-    const options: string[] = [];
-    for (let k = 0; k < opts.length; k += 2) options[Number(opts[k]) - 1] = tidyOption(opts[k + 1]);
-    if (options.length !== 3 || options.some((o) => !o)) {
-      warnings.push(`#${current.id}: expected 3 options, got ${JSON.stringify(options)}`);
-    }
-    questions.push({
-      id: current.id,
-      answer: current.answer,
-      stem,
-      options: options as [string, string, string],
-      arch,
-      topic,
-    });
+    const parts = splitQuestion(current.id, current.body, warnings);
+    if (parts) questions.push({ id: current.id, answer: current.answer, ...parts, arch, topic });
     current = null;
   };
 
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    if (line in ARCH_TITLES && !headings.has(line)) {
-      // Arch titles also appear once in the index at the top, before any question.
+  eachQuestion(
+    lines,
+    (q) => {
+      current = q;
       flush();
-      arch = ARCH_TITLES[line];
-      continue;
-    }
-    if (headings.has(line)) {
-      flush();
-      topic = line;
-      continue;
-    }
-    // The answer usually sits on its own line, but occasionally shares it with the stem.
-    const answerLine = /^([123])(?:\s+(.*))?$/.exec(lines[i + 1] ?? "");
-    if (line === String(expected) && answerLine) {
-      flush();
-      current = {
-        id: expected,
-        answer: Number(answerLine[1]) as 1 | 2 | 3,
-        body: answerLine[2] ? [answerLine[2]] : [],
-      };
-      expected += 1;
-      i += 1;
-      continue;
-    }
-    if (current) current.body.push(line);
-  }
-  flush();
+    },
+    {
+      test: (line) => line in ARCH_TITLES || headings.has(line),
+      apply: (line) => {
+        // Arch titles also appear once in the index at the top, before any question.
+        if (line in ARCH_TITLES && !headings.has(line)) arch = ARCH_TITLES[line];
+        else topic = line;
+      },
+    },
+  );
 
   return { questions, warnings };
 }

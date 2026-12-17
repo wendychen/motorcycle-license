@@ -1,65 +1,78 @@
+import englishQuestions from "@/data/questions.en.json";
 import rawQuestions from "@/data/questions.json";
 import { questionImages } from "@/data/question-images";
+import type { Locale } from "@/i18n/locale";
 import { competingNumbers, isHard } from "@/lib/explain";
 import { needsReview } from "@/lib/progress";
-import type { ArchId, PracticeMode, PracticeSearch, Question, Stat } from "@/lib/types";
+import type { ArchId, PracticeMode, PracticeSearch, Question, Stat, TopicId } from "@/lib/types";
 
-const questionBank: Question[] = (rawQuestions as unknown as Omit<Question, "image">[]).map(
-  (question) => ({
+/** Official sub-topic headings (as they appear in the Chinese PDF) → stable ids for URLs. */
+export const TOPIC_IDS: Record<string, TopicId> = {
+  貨物裝載: "cargo",
+  事故預防及處理: "accidents",
+  "禁止不當行為（酒駕、不使用手機、危險駕駛）": "prohibited",
+  "行車檢查（設備、燈光）": "inspection",
+  "平交道、強制險、環保駕駛、特殊天候、駕駛道德": "general",
+  "路口安全（有號誌路口、無號誌路口、停讓行人）": "intersections",
+  "注意大型車行駛及轉彎（內輪差、視野死角、不並行）": "large-vehicles",
+  "轉彎（左右轉、迴轉）": "turning",
+  "行駛中應注意事項（保持安全車距、注意前車狀況）": "on-the-road",
+  "正確使用燈光（頭燈、霧燈、方向燈）": "lights",
+};
+
+type RawQuestion = Omit<Question, "image" | "topic" | "answer"> & { answer: number; topic: string };
+
+const questionBank: Question[] = (rawQuestions as RawQuestion[]).map((question) => {
+  const topic = TOPIC_IDS[question.topic];
+  if (!topic) throw new Error(`Unknown topic "${question.topic}" on question ${question.id}`);
+  return {
     ...question,
+    answer: question.answer as Question["answer"],
+    topic,
     image: questionImages[question.id],
-  }),
+  };
+});
+
+type QuestionText = Pick<Question, "stem" | "options">;
+
+/** Official English edition, same ids and answers as the Chinese bank (checked on import). */
+const englishText = new Map(
+  (englishQuestions as unknown as (QuestionText & { id: number })[]).map((q) => [
+    q.id,
+    { stem: q.stem, options: q.options },
+  ]),
 );
 
-export const BANK_NOTE = "交通部公路局機車駕照筆試題庫（115.1 版）";
+/** Stem and options in the given language; Chinese is the canonical source. */
+export function questionText(q: Question, locale: Locale): QuestionText {
+  return (locale === "en" && englishText.get(q.id)) || q;
+}
+
 export const BANK_SOURCE_URL =
   "https://ws.thb.gov.tw/Download.ashx?u=LzAwMS9VcGxvYWQvNDM2L3JlbGZpbGUvMTI4MjMvMjg5NzYwLzY0YjU0ODk2LWZlMDctNDZiNS1iNzVkLWY5ZmIxZGUwMTM1Zi5wZGY%3d&n=5qmf6LuK6aeV54Wn562G6Kmm6aGM5bqrKOWFqOmDqDgwNOmhjCktMTE1MDIxOC5wZGY%3d&icon=..pdf";
+/** Official English edition of the same bank, from the Highway Bureau's English site. */
+export const BANK_SOURCE_URL_EN =
+  "https://ws.thb.gov.tw/001/Upload/437/relfile/12831/289761/1d1be252-05ae-42cb-889d-0f921109bbea.pdf";
+
+export function bankPdfUrl(locale: Locale) {
+  return locale === "en" ? BANK_SOURCE_URL_EN : BANK_SOURCE_URL;
+}
+
 export const MOTC_RULES_URL = "https://motclaw.motc.gov.tw/";
 export const TEXT_BANK_TOTAL = questionBank.length;
 export const OFFICIAL_EXAM_URL = "https://www.mvdis.gov.tw/";
-export const EXAM_COUNT = 35;
 export const EXAM_SECONDS = 30 * 60;
 
 export const ARCHES: {
   id: ArchId;
-  numeral: string;
-  title: string;
-  blurb: string;
   examShare: number;
   examQuestions: number;
   from: number;
   to: number;
 }[] = [
-  {
-    id: "arch1",
-    numeral: "一",
-    title: "正確觀念與態度",
-    blurb: "交通觀念、駕駛態度與法規知識",
-    examShare: 24,
-    examQuestions: 12,
-    from: 1,
-    to: 480,
-  },
-  {
-    id: "arch2",
-    numeral: "二",
-    title: "主動停讓文化",
-    blurb: "路口停讓、行人安全與大型車風險",
-    examShare: 24,
-    examQuestions: 12,
-    from: 481,
-    to: 572,
-  },
-  {
-    id: "arch3",
-    numeral: "三",
-    title: "安全駕駛能力",
-    blurb: "車距、燈光、事故處置與行車安全",
-    examShare: 22,
-    examQuestions: 11,
-    from: 573,
-    to: 808,
-  },
+  { id: "arch1", examShare: 24, examQuestions: 12, from: 1, to: 480 },
+  { id: "arch2", examShare: 24, examQuestions: 12, from: 481, to: 572 },
+  { id: "arch3", examShare: 22, examQuestions: 11, from: 573, to: 808 },
 ];
 
 export const HAZARD_VIDEOS = [
@@ -90,14 +103,14 @@ export function practiceSearch(partial: Partial<PracticeSearch> = {}): PracticeS
   return { mode: "traps", n: 20, arch: "", topic: "", id: 0, seed: 0, ...partial };
 }
 
-export type TopicGroup = { arch: ArchId; name: string; count: number; hard: number };
+export type TopicGroup = { arch: ArchId; id: TopicId; count: number; hard: number };
 
 export function topicGroups(): TopicGroup[] {
-  const map = new Map<string, TopicGroup>();
+  const map = new Map<TopicId, TopicGroup>();
   for (const q of questionBank) {
     let row = map.get(q.topic);
     if (!row) {
-      row = { arch: q.arch, name: q.topic, count: 0, hard: 0 };
+      row = { arch: q.arch, id: q.topic, count: 0, hard: 0 };
       map.set(q.topic, row);
     }
     row.count += 1;
@@ -106,19 +119,22 @@ export function topicGroups(): TopicGroup[] {
   return [...map.values()];
 }
 
-/** "平交道、強制險、環保駕駛…" → short chip label without the parenthetical detail. */
-export function topicLabel(topic: string) {
-  return topic.replace(/（.*）$/, "");
+export function isTopicId(value: string): value is TopicId {
+  return Object.values(TOPIC_IDS).includes(value as TopicId);
 }
 
-export function numberCards() {
-  return questionBank
-    .map((q) => {
-      const nums = competingNumbers(q);
-      if (!nums) return null;
-      return { q, keep: nums.keep, decoys: nums.decoys };
-    })
-    .filter((x): x is { q: Question; keep: string[]; decoys: string[] } => x !== null);
+export type NumberCard = { q: Question; text: QuestionText; keep: string[]; decoys: string[] };
+
+/**
+ * Questions whose options differ mainly by a number. Numbers are read from the displayed
+ * language, since translations sometimes write them differently (1 公尺半 → 1.5 meters).
+ */
+export function numberCards(locale: Locale): NumberCard[] {
+  return questionBank.flatMap((q) => {
+    const text = questionText(q, locale);
+    const nums = competingNumbers({ ...q, ...text });
+    return nums ? [{ q, text, keep: nums.keep, decoys: nums.decoys }] : [];
+  });
 }
 
 export function shuffle<T>(list: readonly T[], rand = Math.random): T[] {
@@ -191,12 +207,21 @@ function squash(s: string) {
   return s.replace(/\s+/g, "").toLowerCase();
 }
 
-const searchIndex = questionBank.map((q) => ({
-  q,
-  blob: squash(`${q.stem} ${q.options.join(" ")} ${q.topic}`),
-}));
+const searchIndexes = new Map<Locale, { q: Question; blob: string }[]>();
 
-export function searchQuestions(query: string, limit = 12): Question[] {
+function searchIndex(locale: Locale) {
+  let index = searchIndexes.get(locale);
+  if (!index) {
+    index = questionBank.map((q) => {
+      const text = questionText(q, locale);
+      return { q, blob: squash(`${text.stem} ${text.options.join(" ")}`) };
+    });
+    searchIndexes.set(locale, index);
+  }
+  return index;
+}
+
+export function searchQuestions(query: string, locale: Locale, limit = 12): Question[] {
   const needle = squash(query);
   if (!needle) return [];
   if (/^\d+$/.test(needle)) {
@@ -204,7 +229,7 @@ export function searchQuestions(query: string, limit = 12): Question[] {
     return hit ? [hit] : [];
   }
   const hits: Question[] = [];
-  for (const { q, blob } of searchIndex) {
+  for (const { q, blob } of searchIndex(locale)) {
     if (blob.includes(needle)) hits.push(q);
     if (hits.length >= limit) break;
   }

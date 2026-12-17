@@ -18,11 +18,16 @@ npm run smoke -- http://localhost:3000   # browser check, desktop + mobile (need
 
 ## Question data
 
-`src/data/questions.json` is generated from the official PDF. Don't edit it by hand.
+`src/data/questions.json` (Chinese) and `src/data/questions.en.json` (the Highway Bureau's
+official English edition) are generated from the official PDFs. Don't edit them by hand.
 
 ```sh
-npm run import-bank -- path/to/機車駕照筆試題庫.pdf   # needs `mutool` (MuPDF) on PATH
+npm run import-bank -- path/to/機車駕照筆試題庫.pdf          # needs `mutool` (MuPDF) on PATH
+npm run import-bank -- --en path/to/Motorcycle_..._English.pdf
 ```
+
+The English import refuses (prints warnings and exits non-zero) if any question is missing or
+its answer differs from the Chinese bank.
 
 The importer prints which questions were added, removed, reworded or had their answer
 changed, so a new bank version can be reviewed before committing. Question images live in
@@ -37,8 +42,16 @@ add a "rule updated" note to that question's explanation.
 ### Checking for a new bank version
 
 - Highway Bureau bank downloads: https://www.thb.gov.tw/ (駕照考驗 → 筆試題庫)
+- English edition: https://www.thb.gov.tw/en/ (Popular Downloads)
 - Official mock exam: https://www.mvdis.gov.tw/
 - Law changes: https://motclaw.motc.gov.tw/
+
+## Languages
+
+繁體中文 and English, switched from the menu at the top right. The choice is stored in a `lang`
+cookie so the server renders the right language; first visits default to English only when the
+browser prefers English. UI strings live in `src/i18n/zh-TW.ts` (source of truth) and
+`src/i18n/en.ts`, which must match its shape or the typecheck fails.
 
 ## Exam format (since 2026-01-30)
 
