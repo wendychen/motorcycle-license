@@ -1,12 +1,23 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Hash, LayoutGrid, Map as MapIcon, Menu, Timer, TriangleAlert } from "lucide-react";
+import {
+  Cloud,
+  CloudAlert,
+  Hash,
+  LayoutGrid,
+  LoaderCircle,
+  Map as MapIcon,
+  Menu,
+  Timer,
+  TriangleAlert,
+} from "lucide-react";
 import { LanguageMenu } from "@/components/language-menu";
 import { SiteMenu } from "@/components/site-menu";
 import { useT } from "@/i18n";
 import { practiceSearch } from "@/lib/bank";
 import { cn } from "@/lib/cn";
 import { loadProgress } from "@/lib/progress";
+import { startSync, useAccount } from "@/lib/sync";
 
 const NAV = [
   { to: "/hub", key: "hub", icon: LayoutGrid, match: (path: string) => path.startsWith("/hub") },
@@ -33,7 +44,18 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   const [menuOpen, setMenuOpen] = useState(false);
 
-  useEffect(loadProgress, []);
+  useEffect(() => {
+    loadProgress();
+    // After local progress loads: check the admin session and, if signed in, sync.
+    void startSync();
+  }, []);
+  const account = useAccount();
+  const cloudLabel =
+    account.status === "error"
+      ? t.admin.cloudError
+      : account.status === "syncing"
+        ? t.admin.cloudSyncing
+        : t.admin.cloudSynced;
 
   // The landing page is a full-screen 3D scene with its own floating controls.
   if (path === "/") return <>{children}</>;
@@ -78,6 +100,22 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 );
               })}
             </nav>
+            {account.admin && account.syncAvailable && (
+              <Link
+                to="/admin"
+                title={cloudLabel}
+                aria-label={cloudLabel}
+                className="grid size-11 place-items-center rounded-lg text-muted hover:bg-paper"
+              >
+                {account.status === "syncing" ? (
+                  <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+                ) : account.status === "error" ? (
+                  <CloudAlert className="size-4 text-bad" aria-hidden="true" />
+                ) : (
+                  <Cloud className="size-4 text-primary" aria-hidden="true" />
+                )}
+              </Link>
+            )}
             <LanguageMenu />
             <button
               type="button"

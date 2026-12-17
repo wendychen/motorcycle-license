@@ -51,7 +51,13 @@ export function parseImport(text: string): ProgressData {
     throw new ImportError("not a progress file");
   if (typeof raw.version !== "number" || raw.version > FILE_VERSION)
     throw new ImportError("newer file version");
-  const d = raw.data;
+  return parseProgressData(raw.data);
+}
+
+/** Validates progress data (from a file or the sync server). Throws ImportError if malformed. */
+export function parseProgressData(input: unknown): ProgressData {
+  if (!isObj(input)) throw new ImportError("not progress data");
+  const d = input;
 
   const stats: Record<number, Stat> = {};
   for (const [k, v] of Object.entries(isObj(d.stats) ? d.stats : {})) {

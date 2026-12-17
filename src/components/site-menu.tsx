@@ -7,7 +7,7 @@ import type { PracticeSearch } from "@/lib/types";
 
 type Item = {
   label: string;
-  to: "/hub" | "/scenes" | "/practice" | "/exam" | "/sheet" | "/hazard";
+  to: "/hub" | "/scenes" | "/practice" | "/exam" | "/sheet" | "/hazard" | "/admin";
   hash?: string;
   search?: PracticeSearch;
 };
@@ -68,6 +68,7 @@ export function SiteMenu({ open, onClose }: { open: boolean; onClose: () => void
           to: "/practice",
           search: practiceSearch({ mode: "bookmarks" }),
         },
+        { label: t.admin.title, to: "/admin" },
       ],
     },
   ];

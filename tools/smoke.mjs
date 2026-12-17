@@ -11,7 +11,7 @@ import { mkdirSync } from "node:fs";
 import { chromium } from "playwright";
 
 const base = (process.argv[2] ?? "http://localhost:3000").replace(/\/$/, "");
-const ROUTES = ["/", "/hub", "/scenes", "/practice", "/exam", "/sheet", "/hazard"];
+const ROUTES = ["/", "/hub", "/admin", "/scenes", "/practice", "/exam", "/sheet", "/hazard"];
 const VIEWPORTS = {
   desktop: { width: 1440, height: 900 },
   tablet: { width: 820, height: 1180 },
