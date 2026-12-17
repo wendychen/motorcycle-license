@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Session } from "@/components/session";
-import { ARCHES, selectQuestions } from "@/lib/bank";
-import { useProgress } from "@/lib/progress";
-import type { PracticeMode, Question } from "@/lib/types";
+import { ARCHES, practiceSearch, selectQuestions, topicLabel } from "@/lib/bank";
+import { useProgress, useProgressHydrated } from "@/lib/progress";
+import type { PracticeMode, PracticeSearch, Question } from "@/lib/types";
 
 const MODES: PracticeMode[] = [
   "traps",
@@ -12,29 +12,20 @@ const MODES: PracticeMode[] = [
   "unseen",
   "bookmarks",
   "arch",
-  "category",
+  "topic",
   "random",
   "one",
 ];
 
-type Search = {
-  mode: PracticeMode;
-  arch: string;
-  cat: string;
-  n: number;
-  id: number;
-  seed: number;
-};
-
 export const Route = createFileRoute("/practice")({
-  validateSearch: (raw: Record<string, unknown>): Search => {
+  validateSearch: (raw: Record<string, unknown>): PracticeSearch => {
     const mode = MODES.includes(raw.mode as PracticeMode) ? (raw.mode as PracticeMode) : "traps";
     const nRaw = Number(raw.n);
     return {
       mode,
       arch: typeof raw.arch === "string" ? raw.arch : "",
-      cat: typeof raw.cat === "string" ? raw.cat : "",
-      n: Number.isFinite(nRaw) ? Math.min(40, Math.max(1, nRaw)) : 20,
+      topic: typeof raw.topic === "string" ? raw.topic : "",
+      n: Number.isFinite(nRaw) ? Math.min(40, Math.max(1, Math.round(nRaw))) : 20,
       id: Number(raw.id) || 0,
       seed: Number(raw.seed) || 0,
     };
@@ -49,36 +40,39 @@ const TITLES: Record<PracticeMode, string> = {
   unseen: "還沒做過",
   bookmarks: "收藏",
   arch: "架構練習",
-  category: "分類練習",
+  topic: "主題練習",
   random: "隨機練習",
   one: "單題",
 };
 
 function PracticePage() {
   const search = Route.useSearch();
+  const hydrated = useProgressHydrated();
   const [list, setList] = useState<Question[] | null>(null);
 
+  // Wait for saved progress: mistakes, bookmarks and unseen all depend on it.
   useEffect(() => {
+    if (!hydrated) return;
     const { stats, bookmarks } = useProgress.getState();
     setList(
       selectQuestions({
         mode: search.mode,
         arch: search.arch,
-        cat: search.cat,
+        topic: search.topic,
         id: search.id,
         n: search.n,
         stats,
         bookmarks,
       }),
     );
-  }, [search.mode, search.arch, search.cat, search.n, search.id, search.seed]);
+  }, [hydrated, search.mode, search.arch, search.topic, search.n, search.id, search.seed]);
 
   const arch = ARCHES.find((a) => a.id === search.arch);
   const subtitle =
     search.mode === "arch"
       ? (arch?.title ?? "架構")
-      : search.mode === "category"
-        ? search.cat || "分類"
+      : search.mode === "topic"
+        ? topicLabel(search.topic) || "主題"
         : search.mode === "one"
           ? `題號 ${search.id}`
           : `${search.n} 題，答完核對正確答案`;
@@ -93,7 +87,7 @@ function PracticePage() {
         <h1 className="text-lg font-semibold">{TITLES[search.mode]}是空的</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted">
           {search.mode === "mistakes"
-            ? "目前沒有「錯比對多」的題。答錯之後會出現在這裡，訂正一次就移出。"
+            ? "目前沒有待訂正的題。答錯的題會出現在這裡，答對一次就移出。"
             : search.mode === "bookmarks"
               ? "作答時按書籤，收藏的題會集中在這裡。"
               : search.mode === "unseen"
@@ -102,7 +96,7 @@ function PracticePage() {
         </p>
         <Link
           to="/practice"
-          search={{ mode: "traps", n: 15, arch: "", cat: "", id: 0, seed: Date.now() }}
+          search={practiceSearch({ n: 15 })}
           className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-primary px-4 text-sm font-medium text-surface no-underline"
         >
           去易錯專練

@@ -1,6 +1,4 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
-import { AuthProvider } from "@/lib/auth/provider";
-import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { Shell } from "@/components/shell";
 import appCss from "../styles.css?url";
 
@@ -16,12 +14,18 @@ export const Route = createRootRoute({
           "台灣機車駕照筆試練習，使用公路局 115.1 版 808 題文字題庫；完整新制題庫共 1,050 題，正式筆試 50 題含 15 題危險感知題。",
       },
       { name: "theme-color", content: "#0b7a4b" },
+      { property: "og:type", content: "website" },
+      { property: "og:title", content: "機車筆試練習" },
+      {
+        property: "og:description",
+        content: "公路局 115.1 版機車筆試題庫 808 題，易錯題、錯題本與正式配比模擬。",
+      },
+      { property: "og:image", content: "/og.jpg" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
       { rel: "stylesheet", href: appCss },
-      { rel: "manifest", href: "/__grok/manifest.webmanifest" },
-      { rel: "apple-touch-icon", href: "/__grok/icon-180.png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
@@ -31,17 +35,14 @@ export const Route = createRootRoute({
     ],
   }),
   component: () => (
-    <html lang="zh-Hant" suppressHydrationWarning>
+    <html lang="zh-Hant-TW">
       <head>
         <HeadContent />
       </head>
       <body>
-        <PreviewHostBridge />
-        <AuthProvider>
-          <Shell>
-            <Outlet />
-          </Shell>
-        </AuthProvider>
+        <Shell>
+          <Outlet />
+        </Shell>
         <Scripts />
       </body>
     </html>

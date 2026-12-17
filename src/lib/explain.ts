@@ -1,7 +1,6 @@
 import type { Question } from "@/lib/types";
 
-const NEG =
-  /何者錯誤|何者為非|何者不正確|下列何者錯|錯誤的是|何者不妥|不適當者|何者不當/;
+const NEG = /何者錯誤|何者為非|何者不正確|下列何者錯|錯誤的是|何者不妥|不適當者|何者不當/;
 
 export type Explain = {
   kind: "figure" | "negation" | "number" | "plain";
@@ -12,7 +11,6 @@ export type Explain = {
 function tidy(s: string) {
   return s.replace(/\s+/g, "").replace(/[。．.]$/, "");
 }
-
 
 export function numbersIn(s: string): string[] {
   return [...s.matchAll(/\d+(?:\.\d+)?/g)].map((m) => m[0]);

@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { ARCHES, numberCards } from "@/lib/bank";
+import { ARCHES, numberCards, practiceSearch, topicLabel } from "@/lib/bank";
 
 export const Route = createFileRoute("/sheet")({
   component: SheetPage,
@@ -12,7 +12,7 @@ function SheetPage() {
   const q = query.trim();
   const filtered = q
     ? cards.filter((card) => {
-        const blob = `${card.q.id} ${card.q.stem} ${card.q.category} ${card.keep.join(" ")} ${card.q.options[card.q.answer - 1]}`;
+        const blob = `${card.q.id} ${card.q.stem} ${card.q.topic} ${card.keep.join(" ")} ${card.q.options[card.q.answer - 1]}`;
         return blob.includes(q);
       })
     : cards;
@@ -37,9 +37,9 @@ function SheetPage() {
         if (!rows.length) return null;
         const byCat = new Map<string, typeof rows>();
         for (const row of rows) {
-          const list = byCat.get(row.q.category) ?? [];
+          const list = byCat.get(row.q.topic) ?? [];
           list.push(row);
-          byCat.set(row.q.category, list);
+          byCat.set(row.q.topic, list);
         }
         return (
           <section key={arch.id}>
@@ -50,7 +50,7 @@ function SheetPage() {
               {[...byCat.entries()].map(([name, list]) => (
                 <details key={name} className="rounded-xl bg-surface ring-1 ring-line" open={!!q}>
                   <summary className="cursor-pointer list-none px-4 py-3 text-sm font-medium">
-                    {name}
+                    {topicLabel(name)}
                     <span className="ml-2 tabular-nums text-faint">{list.length}</span>
                   </summary>
                   <ul className="grid gap-px border-t border-line bg-line">
@@ -62,7 +62,7 @@ function SheetPage() {
                           </p>
                           <Link
                             to="/practice"
-                            search={{ mode: "one", n: 1, arch: "", cat: "", id: card.q.id, seed: 0 }}
+                            search={practiceSearch({ mode: "one", n: 1, id: card.q.id })}
                             className="shrink-0 text-xs text-muted no-underline"
                           >
                             題號 {card.q.id}

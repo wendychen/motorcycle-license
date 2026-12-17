@@ -1,15 +1,19 @@
-import { questions } from "@/data/questions";
+import rawQuestions from "@/data/questions.json";
 import { questionImages } from "@/data/question-images";
 import { competingNumbers, isHard } from "@/lib/explain";
-import type { ArchId, PracticeMode, Question, Stat } from "@/lib/types";
+import { needsReview } from "@/lib/progress";
+import type { ArchId, PracticeMode, PracticeSearch, Question, Stat } from "@/lib/types";
 
-const questionBank: Question[] = questions.map((question) => ({
-  ...question,
-  image: questionImages[question.id] ?? question.image,
-}));
+const questionBank: Question[] = (rawQuestions as unknown as Omit<Question, "image">[]).map(
+  (question) => ({
+    ...question,
+    image: questionImages[question.id],
+  }),
+);
 
 export const BANK_NOTE = "交通部公路局機車駕照筆試題庫（115.1 版）";
-export const BANK_SOURCE_URL = "https://ws.thb.gov.tw/Download.ashx?u=LzAwMS9VcGxvYWQvNDM2L3JlbGZpbGUvMTI4MjMvMjg5NzYwLzY0YjU0ODk2LWZlMDctNDZiNS1iNzVkLWY5ZmIxZGUwMTM1Zi5wZGY%3d&n=5qmf6LuK6aeV54Wn562G6Kmm6aGM5bqrKOWFqOmDqDgwNOmhjCktMTE1MDIxOC5wZGY%3d&icon=..pdf";
+export const BANK_SOURCE_URL =
+  "https://ws.thb.gov.tw/Download.ashx?u=LzAwMS9VcGxvYWQvNDM2L3JlbGZpbGUvMTI4MjMvMjg5NzYwLzY0YjU0ODk2LWZlMDctNDZiNS1iNzVkLWY5ZmIxZGUwMTM1Zi5wZGY%3d&n=5qmf6LuK6aeV54Wn562G6Kmm6aGM5bqrKOWFqOmDqDgwNOmhjCktMTE1MDIxOC5wZGY%3d&icon=..pdf";
 export const MOTC_RULES_URL = "https://motclaw.motc.gov.tw/";
 export const TEXT_BANK_TOTAL = questionBank.length;
 export const OFFICIAL_EXAM_URL = "https://www.mvdis.gov.tw/";
@@ -77,29 +81,34 @@ export function getQuestion(id: number) {
   return byId.get(id);
 }
 
-export function archOf(id: ArchId) {
-  return ARCHES.find((a) => a.id === id)!;
-}
-
 export function questionsInArch(id: ArchId) {
   return questionBank.filter((q) => q.arch === id);
 }
 
-export type CategoryGroup = { arch: ArchId; name: string; count: number; hard: number };
+/** Full search params for /practice, so call sites only spell out what differs. */
+export function practiceSearch(partial: Partial<PracticeSearch> = {}): PracticeSearch {
+  return { mode: "traps", n: 20, arch: "", topic: "", id: 0, seed: 0, ...partial };
+}
 
-export function categoryGroups(): CategoryGroup[] {
-  const map = new Map<string, CategoryGroup>();
+export type TopicGroup = { arch: ArchId; name: string; count: number; hard: number };
+
+export function topicGroups(): TopicGroup[] {
+  const map = new Map<string, TopicGroup>();
   for (const q of questionBank) {
-    const key = `${q.arch}::${q.category}`;
-    let row = map.get(key);
+    let row = map.get(q.topic);
     if (!row) {
-      row = { arch: q.arch, name: q.category, count: 0, hard: 0 };
-      map.set(key, row);
+      row = { arch: q.arch, name: q.topic, count: 0, hard: 0 };
+      map.set(q.topic, row);
     }
     row.count += 1;
     if (isHard(q)) row.hard += 1;
   }
   return [...map.values()];
+}
+
+/** "平交道、強制險、環保駕駛…" → short chip label without the parenthetical detail. */
+export function topicLabel(topic: string) {
+  return topic.replace(/（.*）$/, "");
 }
 
 export function numberCards() {
@@ -112,7 +121,7 @@ export function numberCards() {
     .filter((x): x is { q: Question; keep: string[]; decoys: string[] } => x !== null);
 }
 
-function shuffle<T>(list: T[], rand = Math.random): T[] {
+export function shuffle<T>(list: readonly T[], rand = Math.random): T[] {
   const a = [...list];
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
@@ -124,78 +133,80 @@ function shuffle<T>(list: T[], rand = Math.random): T[] {
 export function selectQuestions(args: {
   mode: PracticeMode;
   arch?: string;
-  cat?: string;
+  topic?: string;
   id?: number;
   n: number;
   stats: Record<number, Stat>;
   bookmarks: Record<number, true>;
+  bank?: Question[];
+  rand?: () => number;
 }): Question[] {
-  const { mode, n, stats, bookmarks } = args;
-  const reviewFirst = (list: Question[]) => {
-    const hot: Question[] = [];
-    const rest: Question[] = [];
-    for (const q of list) {
-      const s = stats[q.id];
-      if (s && s.wrong > s.right) hot.push(q);
-      else rest.push(q);
+  const { mode, n, stats, bookmarks, bank = questionBank, rand = Math.random } = args;
+  const mix = (list: Question[]) => shuffle(list, rand).slice(0, n);
+
+  switch (mode) {
+    case "one": {
+      const q = bank.find((item) => item.id === args.id);
+      return q ? [q] : [];
     }
-    return [...shuffle(hot), ...shuffle(rest)];
-  };
-
-  if (mode === "one") {
-    const q = args.id ? getQuestion(args.id) : undefined;
-    return q ? [q] : [];
+    case "mistakes":
+      return bank
+        .filter((q) => needsReview(stats[q.id]))
+        .sort((a, b) => (stats[b.id]?.wrong ?? 0) - (stats[a.id]?.wrong ?? 0))
+        .slice(0, n);
+    case "bookmarks":
+      return bank.filter((q) => bookmarks[q.id]).slice(0, n);
+    case "signs":
+      return mix(bank.filter((q) => q.image || !q.stem));
+    case "unseen":
+      return mix(bank.filter((q) => !stats[q.id]?.seen));
+    case "arch":
+      return mix(bank.filter((q) => q.arch === (args.arch || "arch1")));
+    case "topic":
+      return mix(bank.filter((q) => q.topic === args.topic));
+    case "traps": {
+      // Hard questions you are currently getting wrong come first.
+      const hard = bank.filter(isHard);
+      const hot = hard.filter((q) => needsReview(stats[q.id]));
+      const rest = hard.filter((q) => !needsReview(stats[q.id]));
+      return [...shuffle(hot, rand), ...shuffle(rest, rand)].slice(0, n);
+    }
+    case "random":
+      return mix(bank);
   }
-  if (mode === "mistakes") {
-    return questionBank
-      .filter((q) => {
-        const s = stats[q.id];
-        return !!s && s.wrong > s.right;
-      })
-      .sort((a, b) => (stats[b.id]?.wrong ?? 0) - (stats[a.id]?.wrong ?? 0))
-      .slice(0, n);
-  }
-  if (mode === "bookmarks") {
-    return questionBank.filter((q) => bookmarks[q.id]).slice(0, n);
-  }
-  if (mode === "signs") {
-    return shuffle(questionBank.filter((q) => q.image || !q.stem)).slice(0, n);
-  }
-  if (mode === "unseen") {
-    return shuffle(questionBank.filter((q) => !stats[q.id]?.seen)).slice(0, n);
-  }
-  if (mode === "arch") {
-    const id = (args.arch || "arch1") as ArchId;
-    return shuffle(questionBank.filter((q) => q.arch === id)).slice(0, n);
-  }
-  if (mode === "category") {
-    return shuffle(questionBank.filter((q) => q.category === args.cat)).slice(0, n);
-  }
-  if (mode === "traps") {
-    return reviewFirst(questionBank.filter(isHard)).slice(0, n);
-  }
-  return shuffle(questionBank).slice(0, n);
 }
 
-export function pickExam(): Question[] {
+export function pickExam(bank: Question[] = questionBank, rand = Math.random): Question[] {
   const textQuestions = ARCHES.flatMap((arch) =>
-    shuffle(questionBank.filter((q) => q.arch === arch.id)).slice(0, arch.examQuestions),
+    shuffle(
+      bank.filter((q) => q.arch === arch.id),
+      rand,
+    ).slice(0, arch.examQuestions),
   );
-  return shuffle(textQuestions);
+  return shuffle(textQuestions, rand);
 }
 
-export function searchQuestions(query: string): Question[] {
-  const q = query.trim().toLowerCase();
-  if (!q) return [];
-  if (/^\d+$/.test(q)) {
-    const hit = getQuestion(Number(q));
+/** Whitespace-insensitive, so "死亡的機率" matches "死亡 的機率" and vice versa. */
+function squash(s: string) {
+  return s.replace(/\s+/g, "").toLowerCase();
+}
+
+const searchIndex = questionBank.map((q) => ({
+  q,
+  blob: squash(`${q.stem} ${q.options.join(" ")} ${q.topic}`),
+}));
+
+export function searchQuestions(query: string, limit = 12): Question[] {
+  const needle = squash(query);
+  if (!needle) return [];
+  if (/^\d+$/.test(needle)) {
+    const hit = getQuestion(Number(needle));
     return hit ? [hit] : [];
   }
   const hits: Question[] = [];
-  for (const item of questionBank) {
-    const blob = `${item.stem} ${item.options.join(" ")} ${item.category}`.toLowerCase();
-    if (blob.includes(q)) hits.push(item);
-    if (hits.length >= 12) break;
+  for (const { q, blob } of searchIndex) {
+    if (blob.includes(needle)) hits.push(q);
+    if (hits.length >= limit) break;
   }
   return hits;
 }

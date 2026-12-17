@@ -2,32 +2,36 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { Hash, House, Timer, TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { useProgress } from "@/lib/progress";
+import { practiceSearch } from "@/lib/bank";
+import { loadProgress } from "@/lib/progress";
 
 const NAV = [
   { to: "/", label: "首頁", icon: House, match: (path: string) => path === "/" },
   {
     to: "/practice",
-    search: { mode: "traps" as const, n: 20, arch: "", cat: "", id: 0, seed: 0 },
+    search: practiceSearch(),
     label: "易錯",
     icon: TriangleAlert,
     match: (path: string) => path.startsWith("/practice"),
   },
-  { to: "/exam", label: "文字題練習", icon: Timer, match: (path: string) => path.startsWith("/exam") },
+  {
+    to: "/exam",
+    label: "文字題練習",
+    icon: Timer,
+    match: (path: string) => path.startsWith("/exam"),
+  },
   {
     to: "/sheet",
     label: "數字",
     icon: Hash,
-    match: (path: string) => path.startsWith("/sheet") || path.startsWith("/hazard"),
+    match: (path: string) => path.startsWith("/sheet"),
   },
 ] as const;
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
 
-  useEffect(() => {
-    if (!useProgress.persist.hasHydrated()) void useProgress.persist.rehydrate();
-  }, []);
+  useEffect(loadProgress, []);
 
   return (
     <div className="min-h-dvh bg-bg text-ink">
