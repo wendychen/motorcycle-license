@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Printer } from "lucide-react";
-import { QUESTION_PHOTOS } from "@/data/question-photos";
+import { photosFor } from "@/data/question-photos";
 import { useLocale, useT } from "@/i18n";
 import { getQuestion, practiceSearch, questionText } from "@/lib/bank";
 import { useExplanation } from "@/lib/explanations";
@@ -73,7 +73,7 @@ function MistakeItem({ q }: { q: Question }) {
   const memo = useProgress((s) => s.memos[q.id]);
   const stat = useProgress((s) => s.stats[q.id]);
   const explanation = useExplanation(q.id);
-  const tips = (QUESTION_PHOTOS[q.id] ?? []).flatMap((p) => (p.tip ? [p.tip[locale]] : []));
+  const tips = photosFor(q).flatMap((p) => (p.tip ? [p.tip[locale]] : []));
   return (
     <li className="break-inside-avoid rounded-xl bg-surface p-4 ring-1 ring-line print:ring-0 print:border print:border-line">
       <p className="text-xs text-muted">
