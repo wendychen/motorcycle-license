@@ -194,6 +194,128 @@ const PHOTOS = {
       source: `${COMMONS}Taiwan_Road_Sign_R24_and_L5-_Bicycles_and_Motorcycles_Only,_Maximum_Speed_40_km.jpg`,
     },
   },
+  zebraCrossing: {
+    src: "/photos/zebra-crossing-taipei.jpg",
+    caption: {
+      "zh-TW": "台北長春路口的行人穿越道（斑馬線）。",
+      en: "A pedestrian crossing (zebra crossing) on Changchun Road, Taipei.",
+    },
+    credit: {
+      author: "HONMI Kamoonia NLANI WO",
+      license: "CC0",
+      source: `${COMMONS}Changchun_Market_and_Changchun_Road_zebra_crossing_20240311.jpg`,
+    },
+  },
+  roundabout: {
+    src: "/photos/roundabout-renai-dunhua.jpg",
+    caption: {
+      "zh-TW": "台北仁愛路與敦化南路的仁愛圓環一帶。",
+      en: "Around the Renai–Dunhua roundabout in Taipei.",
+    },
+    credit: {
+      author: "Jiang",
+      license: "Public domain",
+      source: `${COMMONS}Renai_Dunhua_Circle_(2).JPG`,
+    },
+  },
+  busStop: {
+    src: "/photos/bus-stop-songshan.jpg",
+    caption: {
+      "zh-TW": "公車停靠在松山車站（八德）站牌，路面畫有公車停靠區。",
+      en: "A bus at the Songshan Station (Bade) stop, with a bus bay marked on the road.",
+    },
+    credit: {
+      author: "Ounfs Robmmy 238",
+      license: "CC0",
+      source: `${COMMONS}Kuang-Hua_Bus_891-U3_head_at_Songshan_Rail_Station_(Bade)_bus_stop_20240310.jpg`,
+    },
+  },
+  ambulance: {
+    src: "/photos/ambulance-kaohsiung.jpg",
+    caption: {
+      "zh-TW": "高雄市消防局的救護車（119）。",
+      en: "A Kaohsiung City Fire Department ambulance (119).",
+    },
+    credit: {
+      author: "玄史生",
+      license: "CC0",
+      source: `${COMMONS}Kaoshiung_City_Fire_Department_VW_T5_Ambulance_after_gas_explosions.jpg`,
+    },
+  },
+  policeDirecting: {
+    src: "/photos/police-directing-traffic.jpg",
+    caption: {
+      "zh-TW": "員警與國軍在高雄路口以指揮棒指揮交通。",
+      en: "Police and soldiers directing traffic with batons at a junction in Kaohsiung.",
+    },
+    credit: {
+      author: "玄史生",
+      license: "CC0",
+      source: `${COMMONS}ROC_Marines_and_Police_Control_Traffic_in_Fude_3rd_Road_20140811.jpg`,
+    },
+  },
+  greenPlate: {
+    src: "/photos/plate-green.jpg",
+    caption: {
+      "zh-TW": "綠色牌照：普通輕型機車（50cc 以下或同級電動機車）。",
+      en: "Green plates: ordinary light motorcycles (50 cc or less, or electric equivalents).",
+    },
+    credit: {
+      author: "The Nature Box",
+      license: "CC0",
+      source: `${COMMONS}Motorbikes_with_green_plates_in_Taiwan_2026_03_26_091449.jpg`,
+    },
+  },
+  noRightTurnSign: {
+    src: "/photos/sign-no-right-turn.jpg",
+    contain: true,
+    caption: {
+      "zh-TW": "「禁止右轉」標誌與下方的「僅准左轉」指示。",
+      en: "A \u201cno right turn\u201d sign above a \u201cleft turn only\u201d sign.",
+    },
+    credit: {
+      author: "洗咧哈囉",
+      license: "CC0",
+      source: `${COMMONS}Taiwan_Road_Sign_P17_and_R9_No_Right_Turn,_Left_Turn_Only.jpg`,
+    },
+  },
+  provincialHighway: {
+    src: "/photos/provincial-highway-14c.jpg",
+    caption: {
+      "zh-TW": "台14丙線省道，路旁有綠色指示牌。",
+      en: "Provincial Highway 14C, with a green guide sign by the road.",
+    },
+    credit: {
+      author: "Saimmx",
+      license: "CC0",
+      source: `${COMMONS}20260826_141558_TW_Highway_14C_3KM.jpg`,
+    },
+  },
+  noThreeWheelers: {
+    src: "/photos/sign-no-three-wheelers.jpg",
+    contain: true,
+    caption: {
+      "zh-TW": "「禁止三輪以上車輛進入」的禁制標誌。",
+      en: "A sign banning vehicles with three or more wheels.",
+    },
+    credit: {
+      author: "洗咧哈囉",
+      license: "CC0",
+      source: `${COMMONS}Taiwan_Road_Sign_P2_No_Vehicles_with_3_Wheels_or_More.jpg`,
+    },
+  },
+  policeCar: {
+    src: "/photos/police-car-taipei.jpg",
+    caption: {
+      "zh-TW": "台北市警察局交通警察大隊的警車。",
+      en: "A Taipei City Police traffic division patrol car.",
+    },
+    credit: {
+      author: "玄史生",
+      license: "CC0",
+      source: `${COMMONS}TCPD_Traffic_Division_AGL-7819_left_side_20161205a.jpg`,
+    },
+  },
 } satisfies Record<string, QuestionPhoto>;
 
 /** Same photo without its question-specific tip (keyword matches use captions only). */
@@ -217,6 +339,16 @@ export const KEYWORD_PHOTOS: { match: RegExp; photos: QuestionPhoto[] }[] = [
   { match: /大型重型機車|紅色牌照|黃色牌照/, photos: [PHOTOS.yellowPlate, PHOTOS.redPlate] },
   { match: /事故|肇事|車禍/, photos: [PHOTOS.accident] },
   { match: /慢車道|機慢車道/, photos: [PHOTOS.slowLaneSign] },
+  { match: /行人穿越道|斑馬線/, photos: [PHOTOS.zebraCrossing] },
+  { match: /圓環/, photos: [PHOTOS.roundabout] },
+  { match: /公車|公共汽車/, photos: [PHOTOS.busStop] },
+  { match: /救護車|消防車|緊急車輛/, photos: [PHOTOS.ambulance] },
+  { match: /交通警察|指揮交通|手勢/, photos: [PHOTOS.policeDirecting] },
+  { match: /普通輕型機車|綠色牌照/, photos: [PHOTOS.greenPlate] },
+  { match: /禁止右轉/, photos: [PHOTOS.noRightTurnSign] },
+  { match: /省道|里程/, photos: [PHOTOS.provincialHighway] },
+  { match: /三輪以上/, photos: [PHOTOS.noThreeWheelers] },
+  { match: /警車|臨檢/, photos: [PHOTOS.policeCar] },
 ];
 
 const MAX_PHOTOS = 3;
